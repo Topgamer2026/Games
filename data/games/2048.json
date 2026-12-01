@@ -1,0 +1,16 @@
+{
+  "id": "2048",
+  "title": "2048",
+  "category": "Puzzle",
+  "description": "Slide tiles across a 4x4 grid, merging matching numbers to reach the elusive 2048 tile. One wrong move can trap you—plan ahead and chase the perfect run!",
+  "tags": ["numbers", "strategy", "merge"],
+  "difficulty": "Medium",
+  "controls": "Arrow keys or swipe to slide and merge tiles",
+  "year": 2014,
+  "players": "Solo",
+  "colorA": "#ffd23f",
+  "colorB": "#ff6b35",
+  "featured": false,
+  "local": "twenty-forty-eight",
+  "embedUrl": ""
+}

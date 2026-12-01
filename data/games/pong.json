@@ -1,0 +1,16 @@
+{
+  "id": "pong",
+  "title": "Pong",
+  "category": "Arcade",
+  "description": "The classic table tennis duel: rally the ball past your opponent and score first!",
+  "tags": ["classic", "retro", "multiplayer"],
+  "difficulty": "Easy",
+  "controls": "Move paddle with mouse or arrow keys",
+  "year": 1972,
+  "players": "Two",
+  "colorA": "#00ffcc",
+  "colorB": "#ff3366",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

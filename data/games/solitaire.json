@@ -1,0 +1,16 @@
+{
+  "id": "solitaire",
+  "title": "Solitaire",
+  "category": "Card",
+  "description": "Build foundation piles from Ace to King by suit. Sort the tableau, uncover hidden cards, and clear the deck in this classic patience game.",
+  "tags": ["cards", "patience", "classic"],
+  "difficulty": "Medium",
+  "controls": "Click a card to select, then click a pile to move it",
+  "year": 1990,
+  "players": "Solo",
+  "colorA": "#00b09b",
+  "colorB": "#96c93d",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

@@ -1,0 +1,16 @@
+{
+  "id": "temple-run",
+  "title": "Temple Run",
+  "category": "Runner",
+  "description": "Outrun a pack of hungry monkeys as you dash through ancient temple ruins. Swipe to dodge obstacles, grab coins, and chase your highest score!",
+  "tags": ["runner", "endless", "dodging"],
+  "difficulty": "Medium",
+  "controls": "Swipe left, right, up, or down to turn, jump, and slide",
+  "year": 2011,
+  "players": "Solo",
+  "colorA": "#ffb300",
+  "colorB": "#ff3d00",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

@@ -1,0 +1,16 @@
+{
+  "id": "sudoku",
+  "title": "Sudoku",
+  "category": "Puzzle",
+  "description": "Fill the 9x9 grid with digits 1-9 so every row, column, and box holds each number once. A timeless logic puzzle for sharp minds.",
+  "tags": ["logic", "numbers", "puzzle"],
+  "difficulty": "Medium",
+  "controls": "Click a cell, then type 1-9 or tap a number to fill it",
+  "year": 1979,
+  "players": "Solo",
+  "colorA": "#651fff",
+  "colorB": "#00e676",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

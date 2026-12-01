@@ -1,0 +1,16 @@
+{
+  "id": "checkers",
+  "title": "Checkers",
+  "category": "Strategy",
+  "description": "Outmaneuver your opponent in this classic board game of strategy. Plan your moves, jump enemy pieces, and crown your way to victory on the board.",
+  "tags": ["strategy", "board", "classic"],
+  "difficulty": "Medium",
+  "controls": "Click a piece then a square to move; capture by jumping",
+  "year": 1950,
+  "players": "2",
+  "colorA": "#e53935",
+  "colorB": "#1e88e5",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

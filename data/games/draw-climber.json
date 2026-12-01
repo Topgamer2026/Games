@@ -1,0 +1,16 @@
+{
+  "id": "draw-climber",
+  "title": "Draw Climber",
+  "category": "Puzzle",
+  "description": "Draw legs on a block and watch it climb wild slopes. Sketch the perfect stride to outrun obstacles and reach the top of each level!",
+  "tags": ["drawing", "physics", "climbing"],
+  "difficulty": "Medium",
+  "controls": "Click and drag to draw legs for your block",
+  "year": 2018,
+  "players": "Solo",
+  "colorA": "#7c4dff",
+  "colorB": "#00e676",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

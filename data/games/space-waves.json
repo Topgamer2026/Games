@@ -1,0 +1,16 @@
+{
+  "id": "space-waves",
+  "title": "Space Waves",
+  "category": "Arcade",
+  "description": "Pilot a glowing craft through wave-shaped tunnels, dodging spikes and lasers in sync with the beat. One mistake ends the run!",
+  "tags": ["rhythm", "dodging", "challenge"],
+  "difficulty": "Hard",
+  "controls": "Click, tap, or press Space to steer and avoid obstacles",
+  "year": 2021,
+  "players": "Solo",
+  "colorA": "#7c00ff",
+  "colorB": "#00ffcc",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

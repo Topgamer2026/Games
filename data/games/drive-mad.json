@@ -1,0 +1,16 @@
+{
+  "id": "drive-mad",
+  "title": "Drive Mad",
+  "category": "Physics",
+  "description": "Balance your truck across rickety bridges and wild obstacles in this physics driving puzzle. Tilt carefully, keep your wheels grounded, and reach the finish!",
+  "tags": ["driving", "physics", "balance"],
+  "difficulty": "Medium",
+  "controls": "Arrow keys or A/D to tilt and drive; keep your balance",
+  "year": 2020,
+  "players": "Solo",
+  "colorA": "#ffb300",
+  "colorB": "#1e88e5",
+  "featured": true,
+  "local": "drive-mad",
+  "embedUrl": ""
+}

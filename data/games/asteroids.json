@@ -1,0 +1,16 @@
+{
+  "id": "asteroids",
+  "title": "Asteroids",
+  "category": "Arcade",
+  "description": "Blast asteroids, dodge debris, and survive the endless void in this classic arcade shooter. Spin, thrust, and shoot your way to a high score!",
+  "tags": ["arcade", "shooter", "space"],
+  "difficulty": "Medium",
+  "controls": "Arrows or WASD to rotate and thrust, Space to fire",
+  "year": 1979,
+  "players": "Solo",
+  "colorA": "#00ffcc",
+  "colorB": "#ff3366",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

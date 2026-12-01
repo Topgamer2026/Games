@@ -1,0 +1,16 @@
+{
+  "id": "tunnel-rush",
+  "title": "Tunnel Rush",
+  "category": "Arcade",
+  "description": "Dodge neon obstacles at breakneck speed through a twisting, rotating tunnel. One wrong move and it's game over in this adrenaline-fueled arcade rush!",
+  "tags": ["speed", "dodging", "challenge"],
+  "difficulty": "Hard",
+  "controls": "Arrow keys or A/D to steer left and right, avoid obstacles",
+  "year": 2017,
+  "players": "Solo",
+  "colorA": "#ff5e00",
+  "colorB": "#7a00ff",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

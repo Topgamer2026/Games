@@ -1,0 +1,16 @@
+{
+  "id": "diep-io",
+  "title": "Diep.io",
+  "category": "Shooter",
+  "description": "Build a tank, level up, and blast rivals in a fast-paced arena of polygonal enemies and epic battles.",
+  "tags": ["tank", "multiplayer", "action"],
+  "difficulty": "Medium",
+  "controls": "WASD to move, mouse to aim, click or Space to fire",
+  "year": 2016,
+  "players": "Multiplayer",
+  "colorA": "#ff5252",
+  "colorB": "#00b0ff",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

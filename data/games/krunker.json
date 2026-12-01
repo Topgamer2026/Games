@@ -1,0 +1,16 @@
+{
+  "id": "krunker",
+  "title": "Krunker.io",
+  "category": "Shooter",
+  "description": "A fast-paced first-person shooter with fluid movement, wall jumps, and an arsenal of weapons. Battle other players across colorful maps in this browser FPS.",
+  "tags": ["fps", "multiplayer", "action"],
+  "difficulty": "Medium",
+  "controls": "WASD to move, mouse to aim and shoot, Space to jump",
+  "year": 2018,
+  "players": "Multiplayer",
+  "colorA": "#ff3b30",
+  "colorB": "#ffd23f",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

@@ -1,0 +1,16 @@
+{
+  "id": "agar-io",
+  "title": "Agar.io",
+  "category": "Arcade",
+  "description": "Grow your cell by absorbing smaller blobs while dodging larger players in this classic multiplayer arcade game. Outsmart the arena and become the biggest.",
+  "tags": ["multiplayer", "growth", "strategy"],
+  "difficulty": "Medium",
+  "controls": "Move mouse to guide; Space ejects mass, W splits your cell",
+  "year": 2015,
+  "players": "Multiplayer",
+  "colorA": "#00e676",
+  "colorB": "#ff5252",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

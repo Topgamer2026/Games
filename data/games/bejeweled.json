@@ -1,0 +1,16 @@
+{
+  "id": "bejeweled",
+  "title": "Bejeweled",
+  "category": "Puzzle",
+  "description": "Match three dazzling gems in a race against the clock. Swap, strategize, and trigger explosive cascades to sharpen your mind and chase the highest score!",
+  "tags": ["match-3", "gems", "classic"],
+  "difficulty": "Easy",
+  "controls": "Click or tap two adjacent gems to swap them and match 3",
+  "year": 2001,
+  "players": "Solo",
+  "colorA": "#ffcc00",
+  "colorB": "#e6007e",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

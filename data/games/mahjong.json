@@ -1,0 +1,16 @@
+{
+  "id": "mahjong",
+  "title": "Mahjong Solitaire",
+  "category": "Puzzle",
+  "description": "Match pairs of engraved tiles to clear the board in this classic Mahjong Solitaire puzzle. Find hidden matches and unravel the layered layout.",
+  "tags": ["tiles", "matching", "strategy"],
+  "difficulty": "Medium",
+  "controls": "Click two matching free tiles to remove them from the board",
+  "year": 1986,
+  "players": "Solo",
+  "colorA": "#ff5252",
+  "colorB": "#00e5ff",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

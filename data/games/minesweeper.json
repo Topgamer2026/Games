@@ -1,0 +1,16 @@
+{
+  "id": "minesweeper",
+  "title": "Minesweeper",
+  "category": "Puzzle",
+  "description": "Clear the grid without detonating hidden mines. Use number clues to reveal every safe tile in this classic logic puzzle.",
+  "tags": ["logic", "strategy", "classic"],
+  "difficulty": "Medium",
+  "controls": "Left-click to reveal tiles, right-click to flag mines",
+  "year": 1989,
+  "players": "Solo",
+  "colorA": "#00ff9d",
+  "colorB": "#ff3b3b",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

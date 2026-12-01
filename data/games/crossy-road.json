@@ -1,0 +1,16 @@
+{
+  "id": "crossy-road",
+  "title": "Crossy Road",
+  "category": "Arcade",
+  "description": "Hop through an endless stream of traffic, rivers, and trains in this charming arcade adventure. Dodge obstacles, reach new heights, and chase your high score!",
+  "tags": ["arcade", "endless", "dodging"],
+  "difficulty": "Medium",
+  "controls": "Swipe or press arrow keys to hop forward and dodge traffic",
+  "year": 2014,
+  "players": "Solo",
+  "colorA": "#ffd23f",
+  "colorB": "#ff5e00",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

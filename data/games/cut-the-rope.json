@@ -1,0 +1,16 @@
+{
+  "id": "cut-the-rope",
+  "title": "Cut the Rope",
+  "category": "Puzzle",
+  "description": "Swipe to cut ropes, guide candy to Om Nom, and collect stars with clever physics puzzles.",
+  "tags": ["physics", "candy", "stars"],
+  "difficulty": "Medium",
+  "controls": "Swipe or drag across ropes to cut them",
+  "year": 2010,
+  "players": "Solo",
+  "colorA": "#ff3b30",
+  "colorB": "#34c759",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

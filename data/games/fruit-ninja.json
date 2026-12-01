@@ -1,0 +1,16 @@
+{
+  "id": "fruit-ninja",
+  "title": "Fruit Ninja",
+  "category": "Arcade",
+  "description": "Slice juicy fruit with swift swipes, dodge bombs, and chase high scores in this fast, satisfying arcade classic.",
+  "tags": ["slicing", "action", "classic"],
+  "difficulty": "Easy",
+  "controls": "Swipe or drag across the screen to slice flying fruit",
+  "year": 2010,
+  "players": "Solo",
+  "colorA": "#ff7a00",
+  "colorB": "#a8ff00",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

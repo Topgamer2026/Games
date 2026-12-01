@@ -1,0 +1,16 @@
+{
+  "id": "flappy-bird",
+  "title": "Flappy Bird",
+  "category": "Arcade",
+  "description": "Flap through an endless gauntlet of pipes in this deceptively simple arcade classic. Find your rhythm, dodge the gaps, and chase a flawless flight!",
+  "tags": ["arcade", "flapping", "endless"],
+  "difficulty": "Hard",
+  "controls": "Click, tap, or press Space to flap and dodge pipes",
+  "year": 2013,
+  "players": "Solo",
+  "colorA": "#00d4ff",
+  "colorB": "#ffcc00",
+  "featured": false,
+  "local": "flappy-bird",
+  "embedUrl": ""
+}

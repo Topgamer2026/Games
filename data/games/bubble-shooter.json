@@ -1,0 +1,16 @@
+{
+  "id": "bubble-shooter",
+  "title": "Bubble Shooter",
+  "category": "Puzzle",
+  "description": "Aim and shoot colorful bubbles to match three or more, clear the board, and rack up a high score in this classic puzzle game.",
+  "tags": ["match-3", "arcade", "aim"],
+  "difficulty": "Medium",
+  "controls": "Click or tap to aim, drag to aim, release to shoot",
+  "year": 1994,
+  "players": "Solo",
+  "colorA": "#ff4fa3",
+  "colorB": "#6a5cff",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

@@ -1,0 +1,16 @@
+{
+  "id": "ragdoll-archers",
+  "title": "Ragdoll Archers",
+  "category": "Action",
+  "description": "Aim, loose, and watch your floppy archer tumble hilariously as arrows fly. Duel opponents with ragdoll physics and razor-sharp precision!",
+  "tags": ["archery", "ragdoll", "physics"],
+  "difficulty": "Medium",
+  "controls": "Drag to aim and set power, release to fire",
+  "year": 2023,
+  "players": "Solo",
+  "colorA": "#ffd23f",
+  "colorB": "#ff4d6d",
+  "featured": true,
+  "local": "ragdoll-archers",
+  "embedUrl": ""
+}

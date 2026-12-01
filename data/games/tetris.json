@@ -1,0 +1,16 @@
+{
+  "id": "tetris",
+  "title": "Tetris",
+  "category": "Puzzle",
+  "description": "Stack falling blocks into perfect lines and chase the endless rush of a rising board. Clear fast, score big, and survive the pressure!",
+  "tags": ["puzzle", "blocks", "classic"],
+  "difficulty": "Medium",
+  "controls": "Arrow keys to move, rotate, and drop; Space for hard drop",
+  "year": 1984,
+  "players": "Solo",
+  "colorA": "#00e5ff",
+  "colorB": "#7b2fff",
+  "featured": false,
+  "local": "tetris",
+  "embedUrl": ""
+}

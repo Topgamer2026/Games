@@ -1,0 +1,16 @@
+{
+  "id": "bloons-td",
+  "title": "Bloons TD",
+  "category": "Strategy",
+  "description": "Build monkey towers and pop wave after wave of bloons in this classic tower defense game. Plan your defenses and stop them before they escape!",
+  "tags": ["tower-defense", "monkeys", "waves"],
+  "difficulty": "Medium",
+  "controls": "Click or tap to place and upgrade towers on the map",
+  "year": 2007,
+  "players": "Solo",
+  "colorA": "#ff8c1a",
+  "colorB": "#ffd23f",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

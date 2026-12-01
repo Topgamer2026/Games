@@ -1,0 +1,16 @@
+{
+  "id": "color-switch",
+  "title": "Color Switch",
+  "category": "Arcade",
+  "description": "Tap to change your color and pass through matching obstacles in this fast, colorful arcade challenge.",
+  "tags": ["color", "timing", "challenge"],
+  "difficulty": "Medium",
+  "controls": "Tap or click to change color and match obstacles",
+  "year": 2015,
+  "players": "Solo",
+  "colorA": "#ff3b3b",
+  "colorB": "#00d084",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

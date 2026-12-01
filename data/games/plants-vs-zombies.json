@@ -1,0 +1,16 @@
+{
+  "id": "plants-vs-zombies",
+  "title": "Plants vs. Zombies",
+  "category": "Strategy",
+  "description": "Defend your home from waves of hungry zombies by planting strategic flora in this beloved tower defense classic.",
+  "tags": ["strategy", "tower-defense", "zombies"],
+  "difficulty": "Medium",
+  "controls": "Click to select plants and place them on your lawn to defend",
+  "year": 2009,
+  "players": "Solo",
+  "colorA": "#00e676",
+  "colorB": "#ff3d00",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

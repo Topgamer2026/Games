@@ -1,0 +1,16 @@
+{
+  "id": "chess",
+  "title": "Chess",
+  "category": "Strategy",
+  "description": "The classic game of kings and queens. Outwit your opponent with strategy, tactics, and foresight in a battle of mind over matter.",
+  "tags": ["strategy", "classic", "tactics"],
+  "difficulty": "Medium",
+  "controls": "Click a piece, then click a highlighted square to move",
+  "year": 1475,
+  "players": "Two",
+  "colorA": "#f5f5f5",
+  "colorB": "#1a1a2e",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

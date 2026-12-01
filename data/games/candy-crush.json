@@ -1,0 +1,16 @@
+{
+  "id": "candy-crush",
+  "title": "Candy Crush Saga",
+  "category": "Puzzle",
+  "description": "Swap colorful candies to match three or more and clear the board. Chain combos, smash blockers, and solve sweet puzzles across a sprawling saga!",
+  "tags": ["match-3", "candy", "combo"],
+  "difficulty": "Easy",
+  "controls": "Click or tap to swap adjacent candies and make matches",
+  "year": 2012,
+  "players": "Solo",
+  "colorA": "#ff4fa3",
+  "colorB": "#ffd93b",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}

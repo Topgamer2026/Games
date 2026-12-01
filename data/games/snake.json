@@ -1,0 +1,16 @@
+{
+  "id": "snake",
+  "title": "Snake",
+  "category": "Arcade",
+  "description": "Chase glowing fruit and grow longer with every bite in this classic arcade twist. Dodge your own tail and see how long you can last!",
+  "tags": ["arcade", "classic", "retro"],
+  "difficulty": "Medium",
+  "controls": "Use arrow keys or WASD to steer the snake",
+  "year": 1976,
+  "players": "Solo",
+  "colorA": "#76ff03",
+  "colorB": "#ff1744",
+  "featured": false,
+  "local": "snake",
+  "embedUrl": ""
+}

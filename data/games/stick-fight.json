@@ -1,0 +1,16 @@
+{
+  "id": "stick-fight",
+  "title": "Stick Fight",
+  "category": "Action",
+  "description": "Wield wild weapons in fast 2-player stick-figure brawls. Dodge, swing, and knock your rival off the map to claim victory in this chaotic arena fighter.",
+  "tags": ["fighting", "multiplayer", "chaos"],
+  "difficulty": "Medium",
+  "controls": "Move with A/D or arrows, W to jump, and mouse to attack",
+  "year": 2017,
+  "players": "2 Players",
+  "colorA": "#ff5722",
+  "colorB": "#00bcd4",
+  "featured": false,
+  "local": "",
+  "embedUrl": ""
+}
