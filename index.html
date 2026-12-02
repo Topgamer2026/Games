@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131f">
+  <meta name="description" content="Pick a game, jump in, and have fun. Browse a colorful collection of classic and arcade games.">
+  <title>Playroom — Pick a game. Jump in.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Playroom home"><span class="brand-mark">✦</span> playroom</a>
+    <a class="top-link" href="#games">Explore games <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> YOUR NEXT FAVORITE GAME IS HERE</p>
+        <h1>Small games.<br><span>Big fun.</span></h1>
+        <p class="hero-description">Take a break, find your flow, and play something brilliant.</p>
+        <a class="primary-button" href="#games">Find your game <span aria-hidden="true">↓</span></a>
+        <div class="hero-note"><span class="sparkle">✦</span> A whole world of play, one click away</div>
+      </div>
+      <div class="hero-art" aria-label="Colorful arcade-inspired game artwork">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="art-star star-a">✦</div><div class="art-star star-b">✧</div>
+        <div class="art-tile tile-one">🎮</div><div class="art-tile tile-two">🟣</div><div class="art-tile tile-three">👾</div>
+        <div class="art-center"><span>PRESS</span><strong>PLAY</strong><small>↗</small></div>
+        <div class="art-caption">PLAYER 1 <span>● ONLINE</span></div>
+      </div>
+    </section>
+    <section class="library" id="games">
+      <div class="section-heading"><div><p class="eyebrow">THE ARCADE</p><h2>Choose your next <span>escape.</span></h2></div><p class="game-count" id="game-count">Loading games…</p></div>
+      <div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search games…" autocomplete="off" aria-label="Search games"></label><div class="filters" id="filters" aria-label="Filter by category"></div></div>
+      <div class="game-grid" id="game-grid" aria-live="polite"></div>
+      <p class="empty-state" id="empty-state" hidden>No games found. Try another search or category.</p>
+    </section>
+  </main>
+  <footer><a class="brand" href="./"><span class="brand-mark">✦</span> playroom</a><span>Made for little breaks and big smiles.</span><a href="#games">Back to games ↑</a></footer>
+</body>
+</html>
