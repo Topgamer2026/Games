@@ -1,3 +1,15 @@
 {
-  "id":"checkers","title":"Checkers","category":"Board","description":"Jump opposing pieces and reach the other side to become king.","tags":["board","classic","strategy"],"difficulty":"Medium","controls":"Select a piece, then choose a valid destination.","year":1880,"players":"Solo or multiplayer","colorA":"#ef4444","colorB":"#1f2937","featured":false,"local":"","embedUrl":"https://www.crazygames.com/game/checkers"
-}
+  "id": "checkers",
+  "title": "Checkers",
+  "category": "Strategy",
+  "description": "Outmaneuver your opponent in this classic board game of strategy. Plan your moves, jump enemy pieces, and crown your way to victory on the board.",
+  "tags": ["strategy", "board", "classic"],
+  "difficulty": "Medium",
+  "controls": "Click a piece then a square to move; capture by jumping",
+  "year": 1950,
+  "players": "2",
+  "colorA": "#e53935",
+  "colorB": "#1e88e5",
+  "featured": false,
+  "local": "checkers",
+  "embedUrl": ""}

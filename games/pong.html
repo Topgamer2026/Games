@@ -1,2 +1,177 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pong</title>
+<style>
+  *{margin:0;box-sizing:border-box}
+  html,body{height:100%;display:grid;place-items:center;background:#0b1020;font-family:system-ui,sans-serif;color:#fff;overflow:hidden}
+  #wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px;width:100%}
+  .hud{font-weight:700;font-size:clamp(16px,2.5vw,22px);letter-spacing:.5px}
+  .hud span{display:inline-block;min-width:28px;text-align:center}
+  .p{color:#00ffcc}.c{color:#ff3366}
+  canvas{background:#0a0f1e;border:2px solid rgba(255,255,255,.15);border-radius:12px;max-width:96vw;max-height:72vh;touch-action:none;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+  .ctrl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+  button{padding:10px 20px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}
+  button:hover{filter:brightness(1.05)}button:active{transform:scale(.97)}
+  .hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="hud"><span class="p">Player <span id="ps">0</span></span> &nbsp;|&nbsp; <span class="c">CPU <span id="cs">0</span></span></div>
+  <canvas id="c" width="800" height="500"></canvas>
+  <div class="ctrl">
+    <button id="btn">Start / Restart</button>
+    <div class="hint">W/S, Arrow keys, or drag/touch to move your paddle. First to 7 wins.</div>
+  </div>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const psEl = document.getElementById('ps');
+  const csEl = document.getElementById('cs');
+  const btn = document.getElementById('btn');
+  const W = canvas.width, H = canvas.height;
+  const WIN = 7;
+  let player, cpu, ball, running = false, over = false, keys = {}, msg = 'Press Start';
+
+  function reset() {
+    player = { x: 20, y: H/2 - 45, w: 12, h: 90, score: 0 };
+    cpu = { x: W - 32, y: H/2 - 45, w: 12, h: 90, score: 0 };
+    psEl.textContent = '0'; csEl.textContent = '0';
+    over = false; running = true; msg = '';
+    serve(Math.random() < 0.5 ? 1 : -1);
+  }
+
+  function serve(dir) {
+    ball = { x: W/2, y: H/2, r: 8, vx: 5.5 * dir, vy: (Math.random() * 4 - 2), speed: 5.5 };
+  }
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function update() {
+    if (!running || over) return;
+    const move = 7;
+    if (keys['ArrowUp'] || keys['w'] || keys['W']) player.y -= move;
+    if (keys['ArrowDown'] || keys['s'] || keys['S']) player.y += move;
+    player.y = clamp(player.y, 0, H - player.h);
+
+    // CPU AI
+    const target = ball.y - cpu.h / 2;
+    const ease = 0.085 + Math.min(0.03, Math.abs(ball.vx) * 0.002);
+    cpu.y += (target - cpu.y) * ease;
+    cpu.y = clamp(cpu.y, 0, H - cpu.h);
+
+    ball.x += ball.vx;
+    ball.y += ball.vy;
+
+    if (ball.y - ball.r <= 0) { ball.y = ball.r; ball.vy *= -1; }
+    if (ball.y + ball.r >= H) { ball.y = H - ball.r; ball.vy *= -1; }
+
+    // Player paddle collision
+    if (ball.vx < 0 && ball.x - ball.r <= player.x + player.w && ball.x - ball.r >= player.x - 4 && ball.y >= player.y && ball.y <= player.y + player.h) {
+      ball.x = player.x + player.w + ball.r;
+      const d = (ball.y - (player.y + player.h / 2)) / (player.h / 2);
+      ball.speed = Math.min(12, ball.speed + 0.25);
+      ball.vx = Math.abs(ball.speed * Math.cos(d * 0.9));
+      ball.vy = ball.speed * Math.sin(d * 0.9);
+      if (ball.vx < 3) ball.vx = 3;
+    }
+
+    // CPU paddle collision
+    if (ball.vx > 0 && ball.x + ball.r >= cpu.x && ball.x + ball.r <= cpu.x + cpu.w + 4 && ball.y >= cpu.y && ball.y <= cpu.y + cpu.h) {
+      ball.x = cpu.x - ball.r;
+      const d = (ball.y - (cpu.y + cpu.h / 2)) / (cpu.h / 2);
+      ball.speed = Math.min(12, ball.speed + 0.25);
+      ball.vx = -Math.abs(ball.speed * Math.cos(d * 0.9));
+      ball.vy = ball.speed * Math.sin(d * 0.9);
+      if (ball.vx > -3) ball.vx = -3;
+    }
+
+    if (ball.x < -20) {
+      cpu.score++; csEl.textContent = cpu.score;
+      if (cpu.score >= WIN) end('CPU Wins!');
+      else serve(1);
+    }
+    if (ball.x > W + 20) {
+      player.score++; psEl.textContent = player.score;
+      if (player.score >= WIN) end('You Win!');
+      else serve(-1);
+    }
+  }
+
+  function end(text) {
+    running = false; over = true; msg = text;
+  }
+
+  function draw() {
+    ctx.fillStyle = '#0a0f1e';
+    ctx.fillRect(0, 0, W, H);
+
+    // center line
+    ctx.setLineDash([10, 12]);
+    ctx.strokeStyle = 'rgba(255,255,255,.18)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // paddles
+    ctx.fillStyle = '#00ffcc';
+    roundRect(player.x, player.y, player.w, player.h, 6);
+    ctx.fillStyle = '#ff3366';
+    roundRect(cpu.x, cpu.y, cpu.w, cpu.h, 6);
+
+    // ball
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+
+    if (!running) {
+      ctx.fillStyle = 'rgba(0,0,0,.45)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 42px system-ui, sans-serif';
+      ctx.fillText(msg || 'Pong', W/2, H/2 - 10);
+      ctx.font = '18px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      ctx.fillText(over ? 'Press Start / Restart to play again' : 'Press Start to play', W/2, H/2 + 30);
+    }
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.arcTo(x+w, y, x+w, y+h, r);
+    ctx.arcTo(x+w, y+h, x, y+h, r);
+    ctx.arcTo(x, y+h, x, y, r);
+    ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function loop() { update(); draw(); requestAnimationFrame(loop); }
+
+  addEventListener('keydown', e => {
+    keys[e.key] = true;
+    if (['ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault();
+  });
+  addEventListener('keyup', e => { keys[e.key] = false; });
+
+  function pointerMove(e) {
+    const rect = canvas.getBoundingClientRect();
+    const y = (e.clientY - rect.top) * (H / rect.height);
+    player.y = clamp(y - player.h / 2, 0, H - player.h);
+  }
+  canvas.addEventListener('pointermove', e => { if (e.pressure > 0 || e.buttons) pointerMove(e); });
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pointerMove(e); });
+
+  btn.addEventListener('click', reset);
+  ball = { x: W/2, y: H/2, r: 8, vx: 0, vy: 0, speed: 5.5 };
+  loop();
+})();
+</script>
+</body>
+</html>

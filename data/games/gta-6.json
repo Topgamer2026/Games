@@ -1,0 +1,16 @@
+{
+  "id": "gta-6",
+  "title": "GTA 6",
+  "category": "Action",
+  "description": "Dive into a sprawling open-world crime saga set in Vice City. Pull off daring heists, outrun the law, and carve your legend across a sun-soaked playground of chaos.",
+  "tags": ["open-world", "crime", "driving"],
+  "difficulty": "Hard",
+  "controls": "WASD to move, mouse to aim, Space to jump, E to interact",
+  "year": 2026,
+  "players": "Solo",
+  "colorA": "#ff1493",
+  "colorB": "#6c00ff",
+  "featured": false,
+  "local": "gta-6",
+  "embedUrl": ""
+}

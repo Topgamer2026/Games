@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Skateboard X</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1a2a3a;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:linear-gradient(#87ceeb 0 60%,#666 60%)}</style></head><body><div id="wrap"><div class="hud">Score: <span id="s">0</span> &nbsp; Tricks: <span id="t">0</span></div><canvas id="c" width="800" height="450"></canvas><div class="ctrl"><button id="btn">Start / Restart</button><div class="hint">Space to jump, Up for trick in air, Down to grind</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('s'),tEl=document.getElementById('t'),btn=document.getElementById('btn');
+let p,obs,run=false,score,tricks,t,keys={};
+function init(){p={x:120,y:330,vy:0,w:50,h:20,onGround:true,trick:0};obs=[];run=true;score=0;tricks=0;t=0;sEl.textContent=0;tEl.textContent=0}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){t++;p.vy+=0.7;p.y+=p.vy;if(p.y>=330){if(!p.onGround&&p.trick>0){tricks+=p.trick;score+=p.trick*100;tEl.textContent=tricks;sEl.textContent=score;p.trick=0}p.y=330;p.vy=0;p.onGround=true}else p.onGround=false;
+if(t%80===0)obs.push({x:c.width+20,type:Math.random()<0.5?'rail':'ramp',w:Math.random()<0.5?120:60});obs.forEach(o=>o.x-=6);obs=obs.filter(o=>o.x>-150);
+for(let o of obs){if(o.type==='rail'&&p.onGround&&keys['ArrowDown']&&p.x+40>o.x&&p.x<o.x+o.w){score+=2;sEl.textContent=score}
+if(o.type==='ramp'&&p.x+40>o.x&&p.x<o.x+o.w&&p.y>=320){p.vy=-14;p.onGround=false}}
+score++;if(t%5===0)sEl.textContent=score}
+function draw(){x.clearRect(0,0,c.width,c.height);let g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#87ceeb');g.addColorStop(0.6,'#87ceeb');g.addColorStop(0.6,'#555');g.addColorStop(1,'#333');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+for(let o of obs){if(o.type==='rail'){x.fillStyle='#aaa';x.fillRect(o.x,320,o.w,8)}else{x.fillStyle='#ff6a00';x.beginPath();x.moveTo(o.x,350);x.lineTo(o.x+o.w,350);x.lineTo(o.x+o.w,310);x.closePath();x.fill()}}
+x.save();x.translate(p.x+25,p.y);if(!p.onGround&&p.trick)x.rotate(t*0.2);x.fillStyle='#00c2ff';x.fillRect(-25,-10,50,10);x.fillStyle='#333';x.beginPath();x.arc(-15,5,6,0,7);x.arc(15,5,6,0,7);x.fill();x.fillStyle='#ffccbc';x.fillRect(-8,-45,16,35);x.beginPath();x.arc(0,-52,10,0,7);x.fill();x.restore();
+if(!run){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Crashed!',c.width/2,c.height/2)}}
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '&&p.onGround){p.vy=-13;e.preventDefault()}if(e.key==='ArrowUp'&&!p.onGround){p.trick++;e.preventDefault()}if(['ArrowDown','ArrowUp'].includes(e.key))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key]=false);
+btn.onclick=init;init();run=false;loop()})();
+</script></body></html>

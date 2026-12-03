@@ -1,2 +1,21 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Stick Fight</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1f1f2e;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:linear-gradient(#3a3a5c,#1f1f2e)}</style></head><body><div id="wrap"><div class="hud"><span id="hp1">You: 100</span> &nbsp;|&nbsp; <span id="hp2">CPU: 100</span></div><canvas id="c" width="800" height="450"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">A/D move, W jump, J punch, K kick</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),hp1=document.getElementById('hp1'),hp2=document.getElementById('hp2'),btn=document.getElementById('btn');
+let p1,p2,run=true,keys={};
+function init(){p1={x:200,y:320,vx:0,vy:0,hp:100,dir:1,cd:0};p2={x:560,y:320,vx:0,vy:0,hp:100,dir:-1,cd:0,ai:0};run=true;upd()}
+function upd(){hp1.textContent='You: '+Math.max(0,p1.hp);hp2.textContent='CPU: '+Math.max(0,p2.hp)}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){
+if(keys['a']){p1.vx=-4;p1.dir=-1}if(keys['d']){p1.vx=4;p1.dir=1}if(!keys['a']&&!keys['d'])p1.vx*=0.8;
+if(keys['w']&&p1.y>=320)p1.vy=-12;if((keys['j']||keys['k'])&&p1.cd<=0){attack(p1,p2,keys['k']?15:10);p1.cd=18}p1.cd--;
+p1.vy+=0.6;p1.y+=p1.vy;if(p1.y>320){p1.y=320;p1.vy=0}p1.x+=p1.vx;p1.x=Math.max(20,Math.min(750,p1.x));
+p2.ai++;let dx=p1.x-p2.x;p2.dir=dx>0?1:-1;p2.vx+=Math.sign(dx)*0.3;p2.vx=Math.max(-3,Math.min(3,p2.vx));if(Math.abs(dx)<60&&p2.cd<=0){attack(p2,p1,10);p2.cd=25}
+if(p2.y>=320&&Math.random()<0.01)p2.vy=-11;p2.cd--;p2.vy+=0.6;p2.y+=p2.vy;if(p2.y>320){p2.y=320;p2.vy=0}p2.x+=p2.vx;p2.x=Math.max(20,Math.min(750,p2.x));
+if(p1.hp<=0||p2.hp<=0)run=false}
+function attack(a,b,dmg){let dx=b.x-a.x;if(Math.abs(dx)<70&&Math.abs(b.y-a.y)<60){b.hp-=dmg;b.vx=Math.sign(dx)*8;b.vy=-4;upd()}}
+function draw(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#2a2a40';x.fillRect(0,370,c.width,80);
+drawStick(p1,'#00bcd4');drawStick(p2,'#ff5722');
+if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText(p1.hp>0?'You Win!':'CPU Wins!',c.width/2,c.height/2)}}
+function drawStick(p,col){x.strokeStyle=col;x.lineWidth=5;x.lineCap='round';let y=p.y;x.beginPath();x.arc(p.x,y-55,12,0,7);x.stroke();x.beginPath();x.moveTo(p.x,y-43);x.lineTo(p.x,y-10);x.stroke();x.beginPath();x.moveTo(p.x,y-35);x.lineTo(p.x+p.dir*25,y-25);x.stroke();x.beginPath();x.moveTo(p.x,y-10);x.lineTo(p.x-12,y+20);x.stroke();x.beginPath();x.moveTo(p.x,y-10);x.lineTo(p.x+12,y+20);x.stroke()}
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+btn.onclick=init;init();loop()})();
+</script></body></html>

@@ -1,2 +1,22 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Temple Run</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#2a2014;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:linear-gradient(#6b8e23 0%,#8b7355 45%,#5c4033 45%)}</style></head><body><div id="wrap"><div class="hud">Score: <span id="s">0</span></div><canvas id="c" width="800" height="450"></canvas><div class="ctrl"><button id="btn">Start / Restart</button><div class="hint">Arrows/WASD: move, jump, slide</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('s'),btn=document.getElementById('btn');
+let p,obs,coins,run=false,score,t,speed;const lanes=[260,400,540],ground=340;
+function init(){p={lane:1,y:ground,vy:0,slide:0};obs=[];coins=[];run=true;score=0;t=0;speed=6;sEl.textContent=0}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){t++;speed=6+t/900;score=Math.floor(t/4);sEl.textContent=score;p.vy+=0.8;p.y+=p.vy;if(p.y>ground){p.y=ground;p.vy=0}if(p.slide>0)p.slide--;
+if(t%65===0){let l=Math.floor(Math.random()*3);let type=Math.random()<0.5?'log':'gap';obs.push({lane:l,x:c.width+60,type,w:50})}
+if(t%35===0)coins.push({lane:Math.floor(Math.random()*3),x:c.width+40,y:ground-30-Math.random()*70,got:false});
+obs.forEach(o=>o.x-=speed);coins.forEach(o=>o.x-=speed);obs=obs.filter(o=>o.x>-100);coins=coins.filter(o=>o.x>-50);
+for(let o of obs){if(Math.abs(o.x-lanes[p.lane])<40){if(o.type==='log'&&p.y>ground-20)run=false;if(o.type==='gap'&&p.slide<=0&&p.y<ground-5)run=false}}
+for(let co of coins){if(!co.got&&Math.abs(co.x-lanes[p.lane])<30&&Math.abs(co.y-p.y)<45){co.got=true;score+=20}}
+}
+function draw(){x.clearRect(0,0,c.width,c.height);let g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#87ceeb');g.addColorStop(0.4,'#c2b280');g.addColorStop(0.4,'#6b4c2a');g.addColorStop(1,'#3e2723');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+x.fillStyle='#8d6e63';x.fillRect(180,180,440,220);x.strokeStyle='rgba(255,255,255,.15)';[260,400,540].forEach(lx=>{x.beginPath();x.moveTo(lx,180);x.lineTo(lx,400);x.stroke()});
+for(let o of obs){x.fillStyle=o.type==='log'?'#8b4513':'#a1887f';let yy=o.type==='log'?ground-10:ground-90;x.fillRect(o.x-25,yy,50,o.type==='log'?40:50);if(o.type==='gap'){x.fillStyle='#ffd54f';x.fillRect(o.x-25,yy,50,6)}}
+coins.forEach(co=>{if(co.got)return;x.fillStyle='#ffd700';x.beginPath();x.arc(co.x,co.y,9,0,7);x.fill()});
+let px=lanes[p.lane],ph=p.slide>0?28:55,py=p.slide>0?p.y+27:p.y;x.fillStyle='#ff7043';x.fillRect(px-16,py-ph,32,ph);x.fillStyle='#333';x.beginPath();x.arc(px,py-ph-10,10,0,7);x.fill();
+if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Caught!',c.width/2,c.height/2);x.font='18px system-ui';x.fillText('Score: '+score,c.width/2,c.height/2+32)}}
+addEventListener('keydown',e=>{if(!run)return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')p.lane=Math.max(0,p.lane-1);if(k==='arrowright'||k==='d')p.lane=Math.min(2,p.lane+1);
+if((k==='arrowup'||k==='w'||k===' ')&&p.y>=ground)p.vy=-14;if(k==='arrowdown'||k==='s'){p.slide=25;if(p.y<ground)p.vy=10}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
+btn.onclick=init;init();run=false;loop()})();
+</script></body></html>

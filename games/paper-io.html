@@ -1,2 +1,24 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Paper.io</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1b2030;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}</style></head><body><div id="wrap"><div class="hud">Territory: <span id="t">0</span>%</div><canvas id="c" width="700" height="700"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">Arrow keys / WASD to move. Capture territory by closing loops!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),tEl=document.getElementById('t'),btn=document.getElementById('btn');
+const N=35,S=c.width/N;let grid,px,py,dir,trail,run=true;
+function init(){grid=Array.from({length:N},()=>Array(N).fill(0));px=17;py=17;dir={x:0,y:0};trail=[];run=true;
+for(let r=15;r<20;r++)for(let cc=15;cc<20;cc++)grid[r][cc]=1;draw();upd()}
+function upd(){let tot=N*N,own=0;for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++)if(grid[r][cc]===1)own++;tEl.textContent=Math.floor(own/tot*100)}
+function step(){if(!run||(!dir.x&&!dir.y))return;px+=dir.x;py+=dir.y;if(px<0||px>=N||py<0||py>=N){run=false;draw();return}
+if(grid[py][px]===2){run=false;draw();return}
+if(grid[py][px]===0){grid[py][px]=2;trail.push({x:px,y:py})}
+else if(grid[py][px]===1&&trail.length){fillTrail();trail=[];upd()}draw()}
+function fillTrail(){for(let t of trail)grid[t.y][t.x]=1;
+// simple fill: flood from edges on temp grid to find outside, rest becomes owned
+let tmp=grid.map(r=>r.slice());let q=[];let seen=Array.from({length:N},()=>Array(N).fill(false));
+for(let i=0;i<N;i++){push(i,0);push(i,N-1);push(0,i);push(N-1,i)}
+function push(x0,y0){if(x0>=0&&x0<N&&y0>=0&&y0<N&&!seen[y0][x0]&&tmp[y0][x0]!==1){seen[y0][x0]=true;q.push([x0,y0])}}
+while(q.length){let [cx,cy]=q.shift();for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let nx=cx+dx,ny=cy+dy;if(nx>=0&&nx<N&&ny>=0&&ny<N&&!seen[ny][nx]&&tmp[ny][nx]!==1){seen[ny][nx]=true;q.push([nx,ny])}}}
+for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){if(tmp[r][cc]!==1&&!seen[r][cc])grid[r][cc]=1}}
+function draw(){x.fillStyle='#1b2030';x.fillRect(0,0,c.width,c.height);
+for(let r=0;r<N;r++)for(let cc=0;cc<N;cc++){if(grid[r][cc]===1){x.fillStyle='#7c4dff';x.fillRect(cc*S,r*S,S,S)}if(grid[r][cc]===2){x.fillStyle='#ff4081';x.fillRect(cc*S,r*S,S,S)}}
+x.fillStyle='#fff';x.fillRect(px*S+2,py*S+2,S-4,S-4);
+if(!run){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2)}}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();const m={arrowup:{x:0,y:-1},w:{x:0,y:-1},arrowdown:{x:0,y:1},s:{x:0,y:1},arrowleft:{x:-1,y:0},a:{x:-1,y:0},arrowright:{x:1,y:0},d:{x:1,y:0}}[k];if(m){if(m.x===-dir.x&&m.y===-dir.y&&trail.length)return;dir=m;e.preventDefault()}});
+btn.onclick=init;init();setInterval(step,120);draw()})();
+</script></body></html>

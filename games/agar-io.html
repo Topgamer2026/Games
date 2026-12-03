@@ -1,2 +1,26 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Agar.io</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#111;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#f5f5f5}</style></head><body><div id="wrap"><div class="hud">Mass: <span id="m">10</span></div><canvas id="c" width="900" height="600"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">Move mouse to steer. Eat dots and smaller cells to grow.</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),mEl=document.getElementById('m'),btn=document.getElementById('btn');
+let me,dots,bots,mouse={x:450,y:300},run=true;
+function init(){me={x:450,y:300,r:18,color:'#00e676'};dots=[];bots=[];run=true;
+for(let i=0;i<200;i++)dots.push({x:Math.random()*1800-450,y:Math.random()*1200-300,r:4,color:`hsl(${Math.random()*360},70%,60%)`});
+for(let i=0;i<12;i++)bots.push({x:Math.random()*1800-450,y:Math.random()*1200-300,r:12+Math.random()*30,color:`hsl(${Math.random()*360},60%,55%)`,vx:(Math.random()-0.5)*2,vy:(Math.random()-0.5)*2});mEl.textContent=10}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){let dx=mouse.x-c.width/2,dy=mouse.y-c.height/2;let d=Math.hypot(dx,dy)||1;let sp=Math.max(1.5,5-me.r*0.05);me.x+=dx/d*sp;me.y+=dy/d*sp;
+for(let b of bots){b.x+=b.vx;b.y+=b.vy;if(Math.random()<0.02){b.vx+=(Math.random()-0.5);b.vy+=(Math.random()-0.5)}let s=Math.max(0.8,3-b.r*0.03);let l=Math.hypot(b.vx,b.vy)||1;b.vx=b.vx/l*s;b.vy=b.vy/l*s;
+for(let i=dots.length-1;i>=0;i--){let dt=dots[i];if(Math.hypot(b.x-dt.x,b.y-dt.y)<b.r){dots.splice(i,1);b.r+=0.15}}
+}
+for(let i=dots.length-1;i>=0;i--){let dt=dots[i];if(Math.hypot(me.x-dt.x,me.y-dt.y)<me.r){dots.splice(i,1);me.r+=0.2}}
+for(let i=bots.length-1;i>=0;i--){let b=bots[i];let dist=Math.hypot(me.x-b.x,me.y-b.y);if(dist<me.r&&me.r>b.r*1.1){me.r+=b.r*0.4;bots.splice(i,1)}
+else if(dist<b.r&&b.r>me.r*1.1){run=false}}
+while(dots.length<200)dots.push({x:me.x+(Math.random()-0.5)*1400,y:me.y+(Math.random()-0.5)*900,r:4,color:`hsl(${Math.random()*360},70%,60%)`});
+mEl.textContent=Math.floor(me.r*2)}
+function draw(){x.fillStyle='#f0f0f0';x.fillRect(0,0,c.width,c.height);x.save();x.translate(c.width/2-me.x,c.height/2-me.y);
+x.strokeStyle='#ddd';for(let gx=-1000;gx<2000;gx+=50){x.beginPath();x.moveTo(gx,-1000);x.lineTo(gx,2000);x.stroke()}for(let gy=-1000;gy<2000;gy+=50){x.beginPath();x.moveTo(-1000,gy);x.lineTo(2000,gy);x.stroke()}
+for(let d of dots){x.fillStyle=d.color;x.beginPath();x.arc(d.x,d.y,d.r,0,7);x.fill()}
+for(let b of bots){x.fillStyle=b.color;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill()}
+x.fillStyle=me.color;x.beginPath();x.arc(me.x,me.y,me.r,0,7);x.fill();x.fillStyle='#fff';x.font=`${Math.max(12,me.r/2)}px system-ui`;x.textAlign='center';x.fillText('You',me.x,me.y+4);
+x.restore();if(!run){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 36px system-ui';x.textAlign='center';x.fillText('Eaten! Mass: '+Math.floor(me.r*2),c.width/2,c.height/2)}}
+c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*(c.width/r.width);mouse.y=(e.clientY-r.top)*(c.height/r.height)});
+c.addEventListener('touchmove',e=>{const r=c.getBoundingClientRect();mouse.x=(e.touches[0].clientX-r.left)*(c.width/r.width);mouse.y=(e.touches[0].clientY-r.top)*(c.height/r.height);e.preventDefault()},{passive:false});
+btn.onclick=init;init();loop()})();
+</script></body></html>

@@ -1,2 +1,19 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Doodle Jump</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1e2a38;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:linear-gradient(#87ceeb,#e0f6ff)}</style></head><body><div id="wrap"><div class="hud">Score: <span id="s">0</span></div><canvas id="c" width="400" height="600"></canvas><div class="ctrl"><button id="btn">Start / Restart</button><div class="hint">Left/Right or A/D to move</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('s'),btn=document.getElementById('btn');
+let p,plats,score,cam,run=false,keys={};
+function init(){p={x:200,y:450,vx:0,vy:-12,w:34,h:34};plats=[];score=0;cam=0;run=true;
+for(let i=0;i<12;i++)plats.push({x:Math.random()*340,y:580-i*55,w:70,h:12});plats[0]={x:150,y:500,w:100,h:12};sEl.textContent=0}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){if(keys['ArrowLeft']||keys['a'])p.vx=-5;else if(keys['ArrowRight']||keys['d'])p.vx=5;else p.vx*=0.8;
+p.x+=p.vx;if(p.x<-20)p.x=c.width;if(p.x>c.width)p.x=-20;p.vy+=0.45;p.y+=p.vy;
+if(p.vy>0){for(let pl of plats){if(p.x+p.w>pl.x&&p.x<pl.x+pl.w&&p.y+p.h>pl.y&&p.y+p.h<pl.y+pl.h+10){p.vy=-12}}}
+if(p.y<250){let dy=250-p.y;p.y=250;cam+=dy;score=Math.max(score,Math.floor(cam));sEl.textContent=score;
+plats.forEach(pl=>pl.y+=dy);plats=plats.filter(pl=>pl.y<c.height+40);while(plats.length<12){let y=Math.min(...plats.map(pl=>pl.y))-55;plats.push({x:Math.random()*330,y:y,w:70,h:12})}}
+if(p.y>c.height+40)run=false}
+function draw(){x.clearRect(0,0,c.width,c.height);let g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#87ceeb');g.addColorStop(1,'#e8f7ff');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+x.fillStyle='#6ab04c';plats.forEach(pl=>{x.fillRect(pl.x,pl.y,pl.w,pl.h);x.fillStyle='#8fd35a';x.fillRect(pl.x,pl.y,pl.w,4);x.fillStyle='#6ab04c'});
+x.fillStyle='#76d93a';x.fillRect(p.x,p.y,p.w,p.h);x.fillStyle='#333';x.fillRect(p.x+7,p.y+8,6,6);x.fillRect(p.x+21,p.y+8,6,6);
+if(!run){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2);x.font='18px system-ui';x.fillText('Score: '+score,c.width/2,c.height/2+32)}}
+addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
+btn.onclick=init;init();run=false;loop()})();
+</script></body></html>

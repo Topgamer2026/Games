@@ -1,3 +1,15 @@
 {
-  "id":"chess","title":"Chess","category":"Strategy","description":"Outthink your opponent in the timeless game of kings and pawns.","tags":["strategy","board","classic"],"difficulty":"Hard","controls":"Choose a piece, then select a legal destination.","year":1475,"players":"Solo or multiplayer","colorA":"#a78bfa","colorB":"#38bdf8","featured":true,"local":"","embedUrl":"https://www.chess.com/play/computer"
-}
+  "id": "chess",
+  "title": "Chess",
+  "category": "Strategy",
+  "description": "The classic game of kings and queens. Outwit your opponent with strategy, tactics, and foresight in a battle of mind over matter.",
+  "tags": ["strategy", "classic", "tactics"],
+  "difficulty": "Medium",
+  "controls": "Click a piece, then click a highlighted square to move",
+  "year": 1475,
+  "players": "Two",
+  "colorA": "#f5f5f5",
+  "colorB": "#1a1a2e",
+  "featured": false,
+  "local": "chess",
+  "embedUrl": ""}

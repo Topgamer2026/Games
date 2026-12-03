@@ -1,2 +1,24 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Krunker Mini</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1a1a2e;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#2b2b40}</style></head><body><div id="wrap"><div class="hud">HP: <span id="hp">100</span> &nbsp; Kills: <span id="k">0</span></div><canvas id="c" width="900" height="550"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">WASD move, mouse aim, click shoot. Survive the arena!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),hpEl=document.getElementById('hp'),kEl=document.getElementById('k'),btn=document.getElementById('btn');
+let me,enemies,bullets,keys={},mouse={x:450,y:275},down=false,run=true,kills=0;
+function init(){me={x:450,y:275,hp:100,cd:0};enemies=[];bullets=[];kills=0;run=true;for(let i=0;i<6;i++)spawnE();hpEl.textContent=100;kEl.textContent=0}
+function spawnE(){enemies.push({x:Math.random()*800+50,y:Math.random()*450+50,hp:30,cd:Math.random()*60,spd:1+Math.random()})}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){let sp=3;if(keys['w'])me.y-=sp;if(keys['s'])me.y+=sp;if(keys['a'])me.x-=sp;if(keys['d'])me.x+=sp;me.x=Math.max(20,Math.min(880,me.x));me.y=Math.max(20,Math.min(530,me.y));
+if(down&&me.cd<=0){let a=Math.atan2(mouse.y-me.y,mouse.x-me.x);bullets.push({x:me.x,y:me.y,vx:Math.cos(a)*10,vy:Math.sin(a)*10,friendly:true,life:60});me.cd=10}if(me.cd>0)me.cd--;
+bullets.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.life--});bullets=bullets.filter(b=>b.life>0&&b.x>-20&&b.x<920&&b.y>-20&&b.y<570);
+for(let b of bullets){if(b.friendly){for(let e of enemies){if(e.dead)continue;if(Math.hypot(b.x-e.x,b.y-e.y)<18){e.hp-=20;b.life=0;if(e.hp<=0){e.dead=true;kills++;kEl.textContent=kills}}}}else{if(Math.hypot(b.x-me.x,b.y-me.y)<15){me.hp-=10;b.life=0;hpEl.textContent=Math.max(0,me.hp);if(me.hp<=0)run=false}}}
+enemies=enemies.filter(e=>!e.dead);while(enemies.length<6)spawnE();
+for(let e of enemies){let dx=me.x-e.x,dy=me.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*e.spd;e.y+=dy/d*e.spd;e.cd--;if(e.cd<=0&&d<400){bullets.push({x:e.x,y:e.y,vx:dx/d*6,vy:dy/d*6,friendly:false,life:70});e.cd=50+Math.random()*40}}}
+function draw(){x.fillStyle='#2b2b40';x.fillRect(0,0,c.width,c.height);x.strokeStyle='rgba(255,255,255,.05)';for(let i=0;i<900;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,550);x.stroke()}for(let i=0;i<550;i+=50){x.beginPath();x.moveTo(0,i);x.lineTo(900,i);x.stroke()}
+x.fillStyle='#555';[[200,150,100,20],[600,350,20,120],[400,80,120,20],[150,400,20,100]].forEach(r=>x.fillRect(...r));
+for(let e of enemies){x.fillStyle='#ff5252';x.beginPath();x.arc(e.x,e.y,16,0,7);x.fill();x.fillStyle='#fff';x.fillRect(e.x-12,e.y-24,24,4);x.fillStyle='#0f0';x.fillRect(e.x-12,e.y-24,24*(e.hp/30),4)}
+let a=Math.atan2(mouse.y-me.y,mouse.x-me.x);x.save();x.translate(me.x,me.y);x.rotate(a);x.fillStyle='#888';x.fillRect(0,-5,30,10);x.restore();
+x.fillStyle='#4dd0ff';x.beginPath();x.arc(me.x,me.y,16,0,7);x.fill();
+x.fillStyle='#ffcc00';bullets.forEach(b=>{x.beginPath();x.arc(b.x,b.y,4,0,7);x.fill()});
+if(!run){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Eliminated! Kills: '+kills,c.width/2,c.height/2)}}
+c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*(c.width/r.width);mouse.y=(e.clientY-r.top)*(c.height/r.height)});
+c.addEventListener('mousedown',()=>down=true);addEventListener('mouseup',()=>down=false);
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+btn.onclick=init;init();loop()})();
+</script></body></html>

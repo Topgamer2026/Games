@@ -1,0 +1,16 @@
+{
+  "id": "skateboard-x",
+  "title": "Skateboard X",
+  "category": "Sports",
+  "description": "Pull off slick skateboard tricks, grind rails, and chain combos to rack up high scores in fast-paced street runs.",
+  "tags": ["skateboarding", "tricks", "arcade"],
+  "difficulty": "Medium",
+  "controls": "Arrow keys to move, Space to jump and perform tricks",
+  "year": 2024,
+  "players": "Solo",
+  "colorA": "#ff6a00",
+  "colorB": "#00c2ff",
+  "featured": false,
+  "local": "skateboard-x",
+  "embedUrl": ""
+}

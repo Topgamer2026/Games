@@ -1,0 +1,16 @@
+{
+  "id": "rooftop-snipers",
+  "title": "Rooftop Snipers",
+  "category": "Shooter",
+  "description": "Duel a rival on windy rooftops, timing jumps and shots to knock them off the edge in fast, frantic sniper battles.",
+  "tags": ["sniping", "2-player", "physics"],
+  "difficulty": "Medium",
+  "controls": "W/I to jump, E/O to shoot",
+  "year": 2017,
+  "players": "1-2 Players",
+  "colorA": "#ff6b35",
+  "colorB": "#1e90ff",
+  "featured": false,
+  "local": "rooftop-snipers",
+  "embedUrl": ""
+}

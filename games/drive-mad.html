@@ -1,2 +1,239 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drive Mad</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;background:#1a120b;font-family:system-ui,sans-serif;color:#fff}
+  canvas{display:block;width:100%;height:100%}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:700;font-size:14px;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,12,6,.55);backdrop-filter:blur(2px);gap:12px;text-align:center;padding:24px}
+  .overlay h1{font-size:clamp(28px,5vw,48px);color:#ffb347;text-transform:uppercase}
+  .overlay p{color:#e8dccf;max-width:460px}
+  .overlay button{padding:12px 28px;border:0;border-radius:10px;background:#ffb347;color:#2b1606;font-weight:800;font-size:16px;cursor:pointer}
+  .hidden{display:none}
+  .touch{position:fixed;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none}
+  .touch button{pointer-events:auto;width:72px;height:72px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:28px;font-weight:700}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><div id="score">Distance: 0m</div><div id="status">Keep the wheels down!</div></div>
+<div class="overlay" id="overlay">
+  <h1>Drive Mad</h1>
+  <p>Balance your 4x4 across wild hills. Right/Up to accelerate, Left/Down to brake/reverse. Don't flip over!</p>
+  <button id="startBtn">Play</button>
+</div>
+<div class="touch"><button id="btnL">&#9664;</button><button id="btnR">&#9654;</button></div>
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const startBtn = document.getElementById('startBtn');
+  const scoreEl = document.getElementById('score');
+  const statusEl = document.getElementById('status');
+  const btnL = document.getElementById('btnL');
+  const btnR = document.getElementById('btnR');
+  let W, H, dpr;
+  const keys = {};
+  const world = { gravity: 900, camX: 0, camY: 0 };
+  let car, terrain, running, dead, dist, won;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+
+  function makeTerrain() {
+    const pts = [];
+    let y = 0;
+    for (let x = -400; x <= 6000; x += 80) {
+      const smooth = Math.sin(x * 0.004) * 90 + Math.sin(x * 0.011) * 45 + Math.sin(x * 0.0023) * 120;
+      const ramp = x > 2200 ? Math.max(0, Math.sin((x-2200)*0.006) * 80) : 0;
+      y = 320 + smooth - ramp;
+      pts.push({x, y});
+    }
+    // finish platform
+    for (let x = 6080; x <= 6600; x += 80) pts.push({x, y: 260});
+    return pts;
+  }
+
+  function terrainY(x) {
+    const pts = terrain;
+    if (x <= pts[0].x) return pts[0].y;
+    if (x >= pts[pts.length-1].x) return pts[pts.length-1].y;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i+1];
+      if (x >= a.x && x <= b.x) {
+        const t = (x - a.x) / (b.x - a.x);
+        return a.y + (b.y - a.y) * t;
+      }
+    }
+    return 320;
+  }
+
+  function terrainAngle(x) {
+    const dx = 6;
+    const y1 = terrainY(x - dx), y2 = terrainY(x + dx);
+    return Math.atan2(y2 - y1, dx*2);
+  }
+
+  function reset() {
+    terrain = makeTerrain();
+    car = { x: 120, y: 100, vx: 0, vy: 0, angle: 0, va: 0, w: 90, h: 28, wheelR: 18, onGround: false };
+    world.camX = 0; world.camY = 0;
+    running = true; dead = false; won = false; dist = 0;
+    statusEl.textContent = 'Keep the wheels down!';
+  }
+
+  function start() { resize(); reset(); overlay.classList.add('hidden'); }
+
+  function end(msg, title) {
+    running = false; dead = !won;
+    overlay.classList.remove('hidden');
+    overlay.querySelector('h1').textContent = title;
+    overlay.querySelector('p').textContent = msg;
+    startBtn.textContent = 'Retry';
+  }
+
+  function update(dt) {
+    if (!running) return;
+    const accel = (keys['ArrowRight']||keys['KeyD']||keys['touchR']) ? 850 : 0;
+    const brake = (keys['ArrowLeft']||keys['KeyA']||keys['touchL']) ? 700 : 0;
+
+    // wheel contacts
+    const cos = Math.cos(car.angle), sin = Math.sin(car.angle);
+    const axles = [-car.w*0.35, car.w*0.35];
+    let contacts = 0;
+    let angAcc = 0;
+    for (const ax of axles) {
+      const wx = car.x + cos*ax - sin*(car.h/2);
+      const wy = car.y + sin*ax + cos*(car.h/2);
+      const gy = terrainY(wx) - car.wheelR;
+      if (wy > gy) {
+        contacts++;
+        const penetration = wy - gy;
+        car.y -= penetration * 0.55;
+        car.vy -= penetration * 18 * dt;
+        const ta = terrainAngle(wx);
+        const forward = accel - brake;
+        car.vx += Math.cos(ta) * forward * dt * 0.5;
+        car.vy += Math.sin(ta) * forward * dt * 0.5;
+        car.vx *= 0.995;
+        const lever = ax / (car.w*0.5);
+        angAcc += -penetration * 3 * lever;
+        // friction
+        car.vx *= (1 - 0.8*dt);
+      }
+    }
+
+    car.vy += world.gravity * dt;
+    car.va += angAcc * dt;
+    // air control
+    if (contacts === 0) {
+      if (keys['ArrowRight']||keys['KeyD']||keys['touchR']) car.va += 2.2 * dt;
+      if (keys['ArrowLeft']||keys['KeyA']||keys['touchL']) car.va -= 2.2 * dt;
+      car.vx *= (1 - 0.1*dt);
+    }
+    car.x += car.vx * dt;
+    car.y += car.vy * dt;
+    car.angle += car.va * dt;
+    car.va *= (1 - 1.8*dt);
+    car.vx = Math.max(-450, Math.min(650, car.vx));
+
+    dist = Math.max(dist, Math.floor(car.x / 10));
+    scoreEl.textContent = `Distance: ${dist}m`;
+
+    // flip / fall death
+    const upDot = Math.cos(car.angle);
+    if (contacts > 0 && upDot < -0.1) { end(`You flipped at ${dist}m. Try to keep your wheels down!`, 'Wrecked!'); return; }
+    if (car.y > 1200) { end(`You fell at ${dist}m.`, 'Wrecked!'); return; }
+
+    if (car.x >= 5900) { won = true; end(`You reached the finish at ${dist}m!`, 'You Win!'); return; }
+
+    // camera
+    const targetCamX = car.x - W * 0.3;
+    const targetCamY = car.y - H * 0.55;
+    world.camX += (targetCamX - world.camX) * Math.min(1, dt*5);
+    world.camY += (targetCamY - world.camY) * Math.min(1, dt*5);
+  }
+
+  function drawCar() {
+    const { x, y, angle, w, h, wheelR } = car;
+    ctx.save();
+    ctx.translate(x - world.camX, y - world.camY);
+    ctx.rotate(angle);
+    // body
+    ctx.fillStyle = '#ff5a3c';
+    roundRect(-w/2, -h/2 - 12, w, h, 6); ctx.fill();
+    ctx.fillStyle = '#ff7b64';
+    roundRect(-w/4, -h/2 - 28, w/2, 20, 6); ctx.fill();
+    // windows
+    ctx.fillStyle = '#bfe8ff';
+    roundRect(-w/4 + 4, -h/2 - 24, w/2 - 8, 12, 3); ctx.fill();
+    // wheels
+    for (const ax of [-w*0.35, w*0.35]) {
+      ctx.save(); ctx.translate(ax, h/2);
+      ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(0,0,wheelR,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#999'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#666'; ctx.beginPath(); ctx.arc(0,0,wheelR*0.45,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    const sky = ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#2b1a10'); sky.addColorStop(1,'#5a3520');
+    ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
+    // sun
+    ctx.fillStyle = 'rgba(255,190,100,0.18)'; ctx.beginPath(); ctx.arc(W*0.8, H*0.2, 120, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,210,140,0.9)'; ctx.beginPath(); ctx.arc(W*0.8, H*0.2, 36, 0, Math.PI*2); ctx.fill();
+
+    // terrain
+    ctx.beginPath();
+    const startX = world.camX - 100;
+    const endX = world.camX + W + 100;
+    let first = true;
+    for (let x = startX; x <= endX; x += 18) {
+      const y = terrainY(x) - world.camY;
+      if (first) { ctx.moveTo(x - world.camX, y); first = false; }
+      else ctx.lineTo(x - world.camX, y);
+    }
+    ctx.lineTo(W+100, H+100); ctx.lineTo(-100, H+100); ctx.closePath();
+    const tg = ctx.createLinearGradient(0, H*0.3, 0, H);
+    tg.addColorStop(0,'#6b4226'); tg.addColorStop(1,'#2c1608');
+    ctx.fillStyle = tg; ctx.fill();
+    ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 4; ctx.stroke();
+
+    // finish flag
+    const fx = 6000 - world.camX, fy = terrainY(6000) - world.camY;
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy-90); ctx.stroke();
+    ctx.fillStyle = '#7cf7d4'; ctx.beginPath(); ctx.moveTo(fx, fy-90); ctx.lineTo(fx+45, fy-72); ctx.lineTo(fx, fy-54); ctx.closePath(); ctx.fill();
+
+    drawCar();
+  }
+
+  let last = 0;
+  function loop(ts) { const dt = Math.min(0.033, (ts-last)/1000||0); last=ts; update(dt); draw(); requestAnimationFrame(loop); }
+  window.addEventListener('resize', resize);
+  window.addEventListener('keydown', e => { keys[e.code] = true; if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault(); if(e.code==='Space' && !running) start(); });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+  function bindHold(btn, key) {
+    const on = e => { e.preventDefault(); keys[key] = true; };
+    const off = e => { e.preventDefault(); keys[key] = false; };
+    btn.addEventListener('pointerdown', on); btn.addEventListener('pointerup', off); btn.addEventListener('pointerleave', off); btn.addEventListener('pointercancel', off);
+  }
+  bindHold(btnL, 'touchL'); bindHold(btnR, 'touchR');
+  startBtn.addEventListener('click', start);
+  resize(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

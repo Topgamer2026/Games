@@ -1,2 +1,39 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Minesweeper</title>
+<style>*{margin:0;box-sizing:border-box}html,body{min-height:100%;display:grid;place-items:center;background:#0b1410;font-family:system-ui,sans-serif;color:#e8fff2}#wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px}.hud{display:flex;gap:18px;font-weight:700;font-size:15px}.hud span{color:#00ff9d}canvas{background:#101d16;border:2px solid #1f3b2d;border-radius:8px;max-width:95vw;max-height:72vh;touch-action:manipulation;cursor:pointer}button{padding:10px 20px;border:0;border-radius:8px;background:#00ff9d;color:#062012;font-weight:800;cursor:pointer}button:hover{filter:brightness(1.05)}.hint{color:#8fb7a0;font-size:13px;text-align:center;max-width:520px}</style></head>
+<body><div id="wrap"><div class="hud"><div>Mines: <span id="m">10</span></div><div>Time: <span id="t">0</span></div><div>Best: <span id="b">-</span></div></div><canvas id="c" width="480" height="480"></canvas><div><button id="btn">New Game</button></div><div class="hint">Left-click to reveal tiles, right-click to flag mines. Clear all safe tiles to win.</div></div>
+<script>
+(()=>{const c=document.getElementById('c'),ctx=c.getContext('2d'),mEl=document.getElementById('m'),tEl=document.getElementById('t'),bEl=document.getElementById('b'),btn=document.getElementById('btn');
+const COLS=16,ROWS=16,MINES=40,CELL=c.width/COLS;let grid,revealed,flags,over,won,started,elapsed,timer,best=+localStorage.getItem('minesweeper_best')||0;
+bEl.textContent=best?best+'s':'-';
+const colors=['','#4fc3ff','#7cf77c','#ff6b6b','#c59bff','#ffb347','#67e8f9','#f5f5f5','#ff8fab'];
+function inBounds(x,y){return x>=0&&y>=0&&x<COLS&&y<ROWS}
+function neighbors(x,y){const out=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(inBounds(nx,ny))out.push([nx,ny])}return out}
+function reset(){grid=Array.from({length:ROWS},()=>Array(COLS).fill(0));revealed=Array.from({length:ROWS},()=>Array(COLS).fill(false));flags=Array.from({length:ROWS},()=>Array(COLS).fill(false));over=false;won=false;started=false;elapsed=0;clearInterval(timer);timer=null;tEl.textContent='0';mEl.textContent=MINES;placeMines();draw()}
+function placeMines(){let placed=0;while(placed<MINES){const x=Math.floor(Math.random()*COLS),y=Math.floor(Math.random()*ROWS);if(grid[y][x]===-1)continue;grid[y][x]=-1;placed++}
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){if(grid[y][x]===-1)continue;grid[y][x]=neighbors(x,y).reduce((a,[nx,ny])=>a+(grid[ny][nx]===-1?1:0),0)}}
+function startTimer(){if(started)return;started=true;timer=setInterval(()=>{elapsed++;tEl.textContent=elapsed},1000)}
+function reveal(x,y){if(!inBounds(x,y)||revealed[y][x]||flags[y][x]||over)return;startTimer();revealed[y][x]=true;
+if(grid[y][x]===-1){over=true;clearInterval(timer);revealAll();draw();return}
+if(grid[y][x]===0){neighbors(x,y).forEach(([nx,ny])=>{if(!revealed[ny][nx])reveal(nx,ny)})}
+checkWin();draw()}
+function revealAll(){for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(grid[y][x]===-1)revealed[y][x]=true}
+function checkWin(){let safe=0,rev=0;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){if(grid[y][x]!==-1){safe++;if(revealed[y][x])rev++}}
+if(safe===rev){won=true;over=true;clearInterval(timer);if(!best||elapsed<best){best=elapsed;localStorage.setItem('minesweeper_best',best);bEl.textContent=best+'s'}}}
+function toggleFlag(x,y){if(!inBounds(x,y)||revealed[y][x]||over)return;startTimer();flags[y][x]=!flags[y][x];const f=flags.flat().filter(Boolean).length;mEl.textContent=Math.max(0,MINES-f);draw()}
+function draw(){ctx.fillStyle='#101d16';ctx.fillRect(0,0,c.width,c.height);
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const px=x*CELL,py=y*CELL;const r=revealed[y][x];
+ctx.fillStyle=r?(grid[y][x]===-1?'#3b1010':'#16281d'):'#1a3325';
+ctx.fillRect(px+1,py+1,CELL-2,CELL-2);
+ctx.strokeStyle='rgba(255,255,255,.04)';ctx.strokeRect(px+.5,py+.5,CELL-1,CELL-1);
+if(r){if(grid[y][x]===-1){ctx.fillStyle='#ff3b3b';ctx.beginPath();ctx.arc(px+CELL/2,py+CELL/2,CELL*0.22,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#ffd0d0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+CELL*0.28,py+CELL*0.28);ctx.lineTo(px+CELL*0.72,py+CELL*0.72);ctx.moveTo(px+CELL*0.72,py+CELL*0.28);ctx.lineTo(px+CELL*0.28,py+CELL*0.72);ctx.stroke();ctx.lineWidth=1}
+else if(grid[y][x]>0){ctx.fillStyle=colors[grid[y][x]]||'#fff';ctx.font='bold '+Math.floor(CELL*0.55)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(grid[y][x],px+CELL/2,py+CELL/2+1)}}
+else if(flags[y][x]){ctx.fillStyle='#00ff9d';ctx.font='bold '+Math.floor(CELL*0.55)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('⚑',px+CELL/2,py+CELL/2+1)}}
+if(over){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle=won?'#00ff9d':'#ff5e5e';ctx.font='bold 40px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(won?'You Win!':'Boom!',c.width/2,c.height/2-10);ctx.fillStyle='#fff';ctx.font='18px system-ui';ctx.fillText(won?('Cleared in '+elapsed+'s'):'Hit a mine — try again',c.width/2,c.height/2+28)}}
+function cellFromEvent(e){const r=c.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)*c.width/r.width/CELL);const y=Math.floor((e.clientY-r.top)*c.height/r.height/CELL);return [x,y]}
+c.addEventListener('click',e=>{const [x,y]=cellFromEvent(e);reveal(x,y)});
+c.addEventListener('contextmenu',e=>{e.preventDefault();const [x,y]=cellFromEvent(e);toggleFlag(x,y)});
+btn.addEventListener('click',reset);
+reset();
+})();
+</script></body></html>

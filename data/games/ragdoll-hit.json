@@ -1,0 +1,16 @@
+{
+  "id": "ragdoll-hit",
+  "title": "Ragdoll Hit",
+  "category": "Action",
+  "description": "Launch wild ragdoll attacks, smash opponents, and dominate chaotic physics battles with perfectly timed hits.",
+  "tags": ["physics", "fighting", "ragdoll"],
+  "difficulty": "Medium",
+  "controls": "Use mouse or touch to aim, move, and strike opponents",
+  "year": 2024,
+  "players": "Solo",
+  "colorA": "#ff5a1f",
+  "colorB": "#ffd166",
+  "featured": false,
+  "local": "ragdoll-hit",
+  "embedUrl": ""
+}

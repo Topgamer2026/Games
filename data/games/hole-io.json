@@ -1,3 +1,16 @@
 {
-  "id":"hole-io","title":"Hole.io","category":"Action","description":"Control a growing hole and swallow objects across the city.","tags":["io","arena","casual"],"difficulty":"Medium","controls":"Move with the mouse or arrow keys.","year":2018,"players":"Solo or multiplayer","colorA":"#1f2937","colorB":"#64748b","featured":true,"local":"","embedUrl":"https://www.crazygames.com/game/hole-io"
+  "id": "hole-io",
+  "title": "Hole.io",
+  "category": "Arcade",
+  "description": "Swallow the city whole! Grow your black hole by devouring buildings and objects, then out-swallow rival holes to become the biggest on the map.",
+  "tags": ["swallow", "io", "growth"],
+  "difficulty": "Easy",
+  "controls": "Mouse or touch to steer your hole and swallow everything",
+  "year": 2018,
+  "players": "Multiplayer",
+  "colorA": "#7c4dff",
+  "colorB": "#ff4081",
+  "featured": false,
+  "local": "hole-io",
+  "embedUrl": ""
 }

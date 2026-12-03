@@ -1,3 +1,16 @@
 {
-  "id":"crossy-road","title":"Crossy Road","category":"Arcade","description":"Hop across busy roads, rivers, and tracks without getting stopped.","tags":["arcade","crossing","casual"],"difficulty":"Medium","controls":"Tap or use arrow keys to move forward and sideways.","year":2014,"players":"Solo","colorA":"#22c55e","colorB":"#60a5fa","featured":false,"local":"","embedUrl":"https://www.crazygames.com/game/crossy-road"
+  "id": "crossy-road",
+  "title": "Crossy Road",
+  "category": "Arcade",
+  "description": "Hop through an endless stream of traffic, rivers, and trains in this charming arcade adventure. Dodge obstacles, reach new heights, and chase your high score!",
+  "tags": ["arcade", "endless", "dodging"],
+  "difficulty": "Medium",
+  "controls": "Swipe or press arrow keys to hop forward and dodge traffic",
+  "year": 2014,
+  "players": "Solo",
+  "colorA": "#ffd23f",
+  "colorB": "#ff5e00",
+  "featured": false,
+  "local": "crossy-road",
+  "embedUrl": ""
 }

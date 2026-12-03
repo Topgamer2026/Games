@@ -1,0 +1,16 @@
+{
+  "id": "happy-wheels",
+  "title": "Happy Wheels",
+  "category": "Physics",
+  "description": "Navigate brutal obstacle courses with quirky characters in this ragdoll physics game where every run is a wild, hilarious challenge.",
+  "tags": ["ragdoll", "obstacles", "comedy"],
+  "difficulty": "Medium",
+  "controls": "Arrow keys to move, Space/Z/Ctrl for actions",
+  "year": 2010,
+  "players": "Solo",
+  "colorA": "#ff6b35",
+  "colorB": "#2ec4b6",
+  "featured": false,
+  "local": "happy-wheels",
+  "embedUrl": ""
+}

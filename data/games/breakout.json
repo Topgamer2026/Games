@@ -1,3 +1,16 @@
 {
-  "id":"breakout","title":"Breakout","category":"Arcade","description":"Bounce a ball to clear every brick in this timeless arcade challenge.","tags":["classic","bricks","arcade"],"difficulty":"Medium","controls":"Move the paddle with the mouse or arrow keys.","year":1976,"players":"Solo","colorA":"#ef4444","colorB":"#3b82f6","featured":false,"local":"","embedUrl":"https://www.crazygames.com/game/breakout"
+  "id": "breakout",
+  "title": "Breakout",
+  "category": "Arcade",
+  "description": "Bounce a ball with your paddle to smash every brick in sight. Chase high scores across colorful levels in this timeless arcade classic!",
+  "tags": ["classic", "paddle", "action"],
+  "difficulty": "Medium",
+  "controls": "Move mouse or arrow keys to control the paddle",
+  "year": 1976,
+  "players": "Solo",
+  "colorA": "#00ffcc",
+  "colorB": "#ff3b30",
+  "featured": false,
+  "local": "breakout",
+  "embedUrl": ""
 }

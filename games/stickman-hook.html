@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Stickman Hook</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1a1f2e;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:linear-gradient(#87ceeb,#cdefff)}</style></head><body><div id="wrap"><div class="hud">Score: <span id="s">0</span></div><canvas id="c" width="800" height="450"></canvas><div class="ctrl"><button id="btn">Start / Restart</button><div class="hint">Click/Space to hook, release to fly</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('s'),btn=document.getElementById('btn');
+let p,anchors,cam,run=false,hooked=null,score;
+function init(){p={x:120,y:200,vx:4,vy:0,r:12};anchors=[];cam=0;score=0;run=true;hooked=null;
+for(let i=0;i<20;i++)anchors.push({x:200+i*180,y:80+Math.random()*120});sEl.textContent=0}
+function nearest(){let best=null,bd=1e9;for(let a of anchors){let ax=a.x-cam;if(ax>p.x&&ax<p.x+350){let d=Math.hypot(ax-p.x,a.y-p.y);if(d<bd){bd=d;best=a}}}return best}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){if(hooked){let ax=hooked.x-cam,ay=hooked.y;let dx=p.x-ax,dy=p.y-ay;let dist=Math.hypot(dx,dy)||1;let ux=dx/dist,uy=dy/dist;let tx=-uy,ty=ux;let vt=p.vx*tx+p.vy*ty;p.vx=tx*vt;p.vy=ty*vt;p.vy+=0.35;p.x+=p.vx;p.y+=p.vy;
+let nd=Math.hypot(p.x-ax,p.y-ay);if(nd>dist){p.x=ax+ux*dist;p.y=ay+uy*dist}}
+else{p.vy+=0.45;p.x+=p.vx;p.y+=p.vy;p.vx*=0.995}
+if(p.x>300){let d=p.x-300;p.x=300;cam+=d;score=Math.floor(cam/10);sEl.textContent=score;
+if(anchors[anchors.length-1].x-cam<900)anchors.push({x:anchors[anchors.length-1].x+180,y:80+Math.random()*140})}
+if(p.y>c.height+50||p.y<-100)run=false}
+function draw(){let g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#87ceeb');g.addColorStop(1,'#dff3ff');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+x.fillStyle='#d35400';for(let a of anchors){let ax=a.x-cam;x.fillRect(ax-5,0,10,a.y);x.beginPath();x.arc(ax,a.y,8,0,7);x.fill()}
+if(hooked){let ax=hooked.x-cam;x.strokeStyle='#333';x.lineWidth=2;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(ax,hooked.y);x.stroke()}
+x.fillStyle='#222';x.beginPath();x.arc(p.x,p.y,12,0,7);x.fill();x.strokeStyle='#222';x.lineWidth=4;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-8,p.y+24);x.stroke();
+if(!run){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2);x.font='18px system-ui';x.fillText('Score: '+score,c.width/2,c.height/2+32)}}
+function hook(on){if(on){hooked=nearest()}else hooked=null}
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();hook(true)}});addEventListener('keyup',e=>{if(e.code==='Space')hook(false)});
+c.addEventListener('mousedown',()=>hook(true));c.addEventListener('mouseup',()=>hook(false));
+c.addEventListener('touchstart',e=>{e.preventDefault();hook(true)},{passive:false});c.addEventListener('touchend',()=>hook(false));
+btn.onclick=init;init();run=false;loop()})();
+</script></body></html>

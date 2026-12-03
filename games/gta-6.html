@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>GTA 6 Mini</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1a1020;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#2a2a2a}</style></head><body><div id="wrap"><div class="hud">$<span id="money">0</span> &nbsp; Wanted: <span id="w">0</span>★ &nbsp; HP: <span id="hp">100</span></div><canvas id="c" width="900" height="600"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">WASD drive/walk, Space brake/action, E enter/exit car. Collect cash, avoid cops!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),mEl=document.getElementById('money'),wEl=document.getElementById('w'),hpEl=document.getElementById('hp'),btn=document.getElementById('btn');
+let p,car,inCar,cops,cash,keys={},money=0,wanted=0,hp=100,run=true;
+function init(){p={x:450,y:300,r:8};car={x:500,y:300,a:0,v:0};inCar=true;cops=[];cash=[];money=0;wanted=0;hp=100;run=true;
+for(let i=0;i<15;i++)cash.push({x:Math.random()*1600-350,y:Math.random()*1200-300,v:100+Math.floor(Math.random()*200)});
+for(let i=0;i<3;i++)cops.push({x:Math.random()*1600-350,y:Math.random()*1200-300,a:0,v:0})}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){let obj=inCar?car:p;
+if(inCar){if(keys['a'])car.a-=0.04;if(keys['d'])car.a+=0.04;if(keys['w'])car.v=Math.min(5,car.v+0.15);if(keys['s'])car.v=Math.max(-2,car.v-0.1);if(keys[' '])car.v*=0.9;car.v*=0.98;car.x+=Math.cos(car.a)*car.v;car.y+=Math.sin(car.a)*car.v;p.x=car.x;p.y=car.y}
+else{let sp=2.5;if(keys['w'])p.y-=sp;if(keys['s'])p.y+=sp;if(keys['a'])p.x-=sp;if(keys['d'])p.x+=sp;if(Math.hypot(p.x-car.x,p.y-car.y)<40&&keys['e']){inCar=true;keys['e']=false}}
+if(!inCar&&keys['e']&&Math.hypot(p.x-car.x,p.y-car.y)<40){inCar=true;keys['e']=false}
+for(let i=cash.length-1;i>=0;i--){let cc=cash[i];let dx=(inCar?car.x:p.x)-cc.x,dy=(inCar?car.y:p.y)-cc.y;if(Math.hypot(dx,dy)<25){money+=cc.v;cash.splice(i,1);wanted=Math.min(5,wanted+0.2);cash.push({x:(inCar?car.x:p.x)+Math.random()*1000-500,y:(inCar?car.y:p.y)+Math.random()*800-400,v:100+Math.floor(Math.random()*200)})}}
+for(let cp of cops){let tx=inCar?car.x:p.x,ty=inCar?car.y:p.y;let dx=tx-cp.x,dy=ty-cp.y,d=Math.hypot(dx,dy)||1;let ta=Math.atan2(dy,dx);cp.a+=(ta-cp.a)*0.05;let sp=wanted>0?2.5+wanted*0.3:1.2;cp.x+=Math.cos(cp.a)*sp;cp.y+=Math.sin(cp.a)*sp;
+if(d<30&&wanted>0){hp-=0.5;if(hp<=0)run=false}}
+if(wanted>0)wanted=Math.max(0,wanted-0.001);
+mEl.textContent=money;wEl.textContent=Math.floor(wanted);hpEl.textContent=Math.max(0,Math.floor(hp))}
+function draw(){x.fillStyle='#333';x.fillRect(0,0,c.width,c.height);let camX=(inCar?car.x:p.x)-c.width/2,camY=(inCar?car.y:p.y)-c.height/2;x.save();x.translate(-camX,-camY);
+x.fillStyle='#444';for(let gx=-800;gx<2000;gx+=200)for(let gy=-800;gy<1600;gy+=200){x.fillRect(gx+10,gy+10,180,180)}
+x.strokeStyle='#555';x.lineWidth=40;for(let i=-800;i<2000;i+=200){x.beginPath();x.moveTo(i, -800);x.lineTo(i,1600);x.stroke();x.beginPath();x.moveTo(-800,i);x.lineTo(2000,i);x.stroke()}
+for(let cc of cash){x.fillStyle='#7cf77c';x.fillRect(cc.x-8,cc.y-5,16,10);x.fillStyle='#0a0';x.font='10px system-ui';x.fillText('$',cc.x-3,cc.y+3)}
+for(let cp of cops){x.save();x.translate(cp.x,cp.y);x.rotate(cp.a);x.fillStyle='#1e3cff';x.fillRect(-15,-10,30,20);x.fillStyle='#ff0000';x.fillRect(-5,-12,10,4);x.restore()}
+x.save();x.translate(car.x,car.y);x.rotate(car.a);x.fillStyle=inCar?'#ff1493':'#aa1155';x.fillRect(-18,-11,36,22);x.fillStyle='#87ceeb';x.fillRect(0,-8,10,16);x.restore();
+if(!inCar){x.fillStyle='#ffe0bd';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+x.restore();if(!run){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Busted! $'+money,c.width/2,c.height/2)}}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+btn.onclick=init;init();loop()})();
+</script></body></html>

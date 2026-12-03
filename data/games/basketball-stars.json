@@ -1,0 +1,16 @@
+{
+  "id": "basketball-stars",
+  "title": "Basketball Stars",
+  "category": "Sports",
+  "description": "Hit the court in fast 1v1 basketball duels, pull off slick moves, and outscore your rival with perfect shots and blocks.",
+  "tags": ["basketball", "multiplayer", "arcade"],
+  "difficulty": "Medium",
+  "controls": "Arrow keys/WASD to move, X/L to shoot or steal, Z/K to super shot",
+  "year": 2014,
+  "players": "1-2 Players",
+  "colorA": "#ff6a00",
+  "colorB": "#1e3cff",
+  "featured": false,
+  "local": "basketball-stars",
+  "embedUrl": ""
+}

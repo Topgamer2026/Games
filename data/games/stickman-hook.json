@@ -1,0 +1,16 @@
+{
+  "id": "stickman-hook",
+  "title": "Stickman Hook",
+  "category": "Platformer",
+  "description": "Swing from rope to rope as a stickman, launching through colorful levels. Time your hooks and releases to dodge spikes and reach the flag!",
+  "tags": ["swinging", "jumping", "challenge"],
+  "difficulty": "Medium",
+  "controls": "Click, tap, or press Space to hook and release",
+  "year": 2017,
+  "players": "Solo",
+  "colorA": "#ff3d00",
+  "colorB": "#00e5ff",
+  "featured": false,
+  "local": "stickman-hook",
+  "embedUrl": ""
+}

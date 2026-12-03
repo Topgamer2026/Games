@@ -1,3 +1,16 @@
 {
-  "id":"subway-surfers","title":"Subway Surfers","category":"Runner","description":"Dash across train tracks, dodge obstacles, and collect coins.","tags":["runner","coins","arcade"],"difficulty":"Medium","controls":"Swipe or use arrow keys to move.","year":2012,"players":"Solo","colorA":"#22c55e","colorB":"#38bdf8","featured":true,"local":"","embedUrl":"https://poki.com/en/g/subway-surfers"
+  "id": "subway-surfers",
+  "title": "Subway Surfers",
+  "category": "Runner",
+  "description": "Dash across the tracks, dodging trains and barriers as you outrun the grumpy guard. Grab coins and power-ups for a high-speed endless chase!",
+  "tags": ["endless", "dodging", "coins"],
+  "difficulty": "Easy",
+  "controls": "Swipe left, right, up, or down to move and jump",
+  "year": 2012,
+  "players": "Solo",
+  "colorA": "#ffcc00",
+  "colorB": "#00b3ff",
+  "featured": false,
+  "local": "subway-surfers",
+  "embedUrl": ""
 }

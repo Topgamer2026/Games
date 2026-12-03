@@ -1,2 +1,26 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Crossy Road</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#2b3a1e;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#87c95f}</style></head><body><div id="wrap"><div class="hud">Score: <span id="s">0</span></div><canvas id="c" width="480" height="640"></canvas><div class="ctrl"><button id="btn">Start / Restart</button><div class="hint">Arrow keys / WASD to hop</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('s'),btn=document.getElementById('btn');
+const tile=40,cols=12,rows=16;let player,lanes,score,run=false,camY=0;
+function init(){player={c:6,r:13};lanes=[];score=0;camY=0;run=true;for(let r=0;r<30;r++)lanes.push(makeLane(r));sEl.textContent=0;draw()}
+function makeLane(r){let t=r<5?'grass':(['grass','road','road','grass','water'][Math.floor(Math.random()*5)]);let o={r,type:t,items:[],speed:(Math.random()*1.5+0.8)*(Math.random()<0.5?-1:1)};
+if(t==='road'){let n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++)o.items.push({x:Math.random()*c.width,w:70+Math.random()*40})}
+if(t==='water'){let n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++)o.items.push({x:Math.random()*c.width,w:90+Math.random()*60})}
+return o}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){for(let l of lanes){for(let it of l.items){it.x+=l.speed;if(l.speed>0&&it.x>c.width+100)it.x=-120;if(l.speed<0&&it.x<-120)it.x=c.width+100}}
+let pl=lanes.find(l=>l.r===player.r);if(pl&&pl.type==='road'){for(let it of pl.items){if(player.c*tile+10<it.x+it.w&&player.c*tile+30>it.x)run=false}}
+if(pl&&pl.type==='water'){let ok=false;for(let it of pl.items){if(player.c*tile+20>it.x&&player.c*tile+20<it.x+it.w){ok=true;player.px=player.c*tile+pl.speed}}if(!ok)run=false}
+if(player.c<0||player.c>=cols)run=false}
+function draw(){x.clearRect(0,0,c.width,c.height);let off=player.r*tile-c.height+120;
+for(let l of lanes){let y=c.height-(l.r*tile-off)-tile;if(y<-60||y>c.height+60)continue;
+x.fillStyle=l.type==='grass'?'#7ec850':l.type==='road'?'#555':'#4aa3df';x.fillRect(0,y,c.width,tile);
+if(l.type==='road'){x.strokeStyle='#fff8';x.setLineDash([15,15]);x.beginPath();x.moveTo(0,y+tile/2);x.lineTo(c.width,y+tile/2);x.stroke();x.setLineDash([]);x.fillStyle='#e74c3c';for(let it of l.items)x.fillRect(it.x,y+6,it.w,tile-12)}
+if(l.type==='water'){x.fillStyle='#8d6e63';for(let it of l.items)x.fillRect(it.x,y+8,it.w,tile-16)}
+}
+let py=c.height-(player.r*tile-off)-tile;x.fillStyle='#fff';x.fillRect(player.c*tile+6,py+4,tile-12,tile-8);x.fillStyle='#ff5252';x.fillRect(player.c*tile+10,py+8,tile-20,10);
+if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2);x.font='18px system-ui';x.fillText('Score: '+score,c.width/2,c.height/2+32)}}
+function move(dc,dr){if(!run)return;player.c+=dc;player.r+=dr;if(dr>0){score=Math.max(score,player.r-13);sEl.textContent=score;let maxR=Math.max(...lanes.map(l=>l.r));while(maxR<player.r+20){maxR++;lanes.push(makeLane(maxR))}}
+if(player.c<0||player.c>=cols)run=false}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w'){e.preventDefault();move(0,1)}if(k==='arrowdown'||k==='s'){e.preventDefault();move(0,-1)}if(k==='arrowleft'||k==='a'){e.preventDefault();move(-1,0)}if(k==='arrowright'||k==='d'){e.preventDefault();move(1,0)}});
+btn.onclick=init;init();run=false;loop()})();
+</script></body></html>

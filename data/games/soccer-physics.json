@@ -1,0 +1,16 @@
+{
+  "id": "soccer-physics",
+  "title": "Soccer Physics",
+  "category": "Sports",
+  "description": "Kick, jump, and flop your way to hilarious goals in this wacky one-button soccer showdown powered by unpredictable physics.",
+  "tags": ["soccer", "physics", "arcade"],
+  "difficulty": "Easy",
+  "controls": "Press one button to jump and kick the ball",
+  "year": 2014,
+  "players": "1-2 players",
+  "colorA": "#2ecc71",
+  "colorB": "#f39c12",
+  "featured": false,
+  "local": "soccer-physics",
+  "embedUrl": ""
+}

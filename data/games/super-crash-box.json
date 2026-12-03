@@ -1,0 +1,16 @@
+{
+  "id": "super-crash-box",
+  "title": "Super Crash Box",
+  "category": "Racing",
+  "description": "Race a speedy box through chaotic arenas, dodging hazards and outlasting rivals in frantic, crash-filled mayhem.",
+  "tags": ["arena", "dodging", "survival"],
+  "difficulty": "Medium",
+  "controls": "Arrow keys or WASD to move and dodge hazards",
+  "year": 2024,
+  "players": "Solo",
+  "colorA": "#ff6a00",
+  "colorB": "#00d4ff",
+  "featured": false,
+  "local": "super-crash-box",
+  "embedUrl": ""
+}

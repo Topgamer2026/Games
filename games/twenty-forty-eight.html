@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>2048</title>
+<style>*{box-sizing:border-box;margin:0}body{min-height:100vh;display:grid;place-items:center;background:#1a160f;font-family:system-ui,sans-serif;color:#f5efe3} .wrap{text-align:center} h1{font-size:48px;color:#f7c35f;margin-bottom:4px} .sub{color:#b8a88d;margin-bottom:12px} .hud{display:flex;gap:12px;justify-content:center;margin-bottom:12px} .box{background:#2b2418;padding:8px 14px;border-radius:10px;min-width:90px} .box .l{font-size:12px;color:#b8a88d;text-transform:uppercase} .box .v{font-size:24px;font-weight:800}
+.board{position:relative;width:min(92vw,420px);height:min(92vw,420px);background:#2b2418;border-radius:14px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;touch-action:none}
+.cell{background:#3a3121;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:clamp(24px,5vw,38px);color:#2b2418;transition:transform .08s}
+button{margin-top:14px;padding:10px 20px;border:0;border-radius:10px;background:#f7c35f;color:#2b2418;font-weight:800;cursor:pointer}
+.msg{min-height:24px;margin-top:10px;color:#f7c35f;font-weight:700}
+</style></head><body><div class="wrap"><h1>2048</h1><div class="sub">Join the tiles, get to 2048!</div>
+<div class="hud"><div class="box"><div class="l">Score</div><div class="v" id="score">0</div></div><div class="box"><div class="l">Best</div><div class="v" id="best">0</div></div></div>
+<div class="board" id="board"></div><div class="msg" id="msg"></div><button id="new">New Game</button></div>
+<script>
+(()=>{const boardEl=document.getElementById('board'),scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),msgEl=document.getElementById('msg');
+let grid,score,best=+localStorage.getItem('2048_best')||0;bestEl.textContent=best;
+const colors={0:'#3a3121',2:'#eee4da',4:'#ede0c8',8:'#f2b179',16:'#f59563',32:'#f67c5f',64:'#f65e3b',128:'#edcf72',256:'#edcc61',512:'#edc850',1024:'#edc53f',2048:'#edc22e'};
+function empty(){const e=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!grid[r][c])e.push({r,c});return e}
+function addRand(){const e=empty();if(!e.length)return;const p=e[Math.floor(Math.random()*e.length)];grid[p.r][p.c]=Math.random()<0.9?2:4}
+function init(){grid=Array.from({length:4},()=>Array(4).fill(0));score=0;msgEl.textContent='';addRand();addRand();render()}
+function render(){boardEl.innerHTML='';for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=grid[r][c];const d=document.createElement('div');d.className='cell';d.style.background=colors[v]||'#3c3a32';d.style.color=v<=4?'#776e65':'#f9f6f2';d.textContent=v||'';boardEl.appendChild(d)}scoreEl.textContent=score;bestEl.textContent=best}
+function slide(row){let arr=row.filter(v=>v);for(let i=0;i<arr.length-1;i++){if(arr[i]===arr[i+1]){arr[i]*=2;score+=arr[i];arr[i+1]=0}}arr=arr.filter(v=>v);while(arr.length<4)arr.push(0);return arr}
+function rotate(times){for(let t=0;t<times;t++){const n=Array.from({length:4},()=>Array(4).fill(0));for(let r=0;r<4;r++)for(let c=0;c<4;c++)n[c][3-r]=grid[r][c];grid=n}}
+function move(dir){const prev=JSON.stringify(grid);const rots={left:0,up:1,right:2,down:3}[dir];rotate(rots);for(let r=0;r<4;r++)grid[r]=slide(grid[r]);rotate((4-rots)%4);if(JSON.stringify(grid)===prev)return;addRand();if(score>best){best=score;localStorage.setItem('2048_best',best)}render();check()}
+function canMove(){if(empty().length)return true;for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=grid[r][c];if(r<3&&grid[r+1][c]===v)return true;if(c<3&&grid[r][c+1]===v)return true}return false}
+function check(){for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(grid[r][c]===2048){msgEl.textContent='You reached 2048! Keep going!';return}if(!canMove())msgEl.textContent='Game over! No more moves.'}
+addEventListener('keydown',e=>{const map={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};if(map[e.key]){e.preventDefault();move(map[e.key])}});
+let sx,sy;boardEl.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});boardEl.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));sx=sy=null});
+document.getElementById('new').addEventListener('click',init);init()})();
+</script></body></html>

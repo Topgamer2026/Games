@@ -1,2 +1,28 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Sudoku</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#15122a;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px;font-family:system-ui}
+.hud{font-weight:700;font-size:18px}.board{display:grid;grid-template-columns:repeat(9,1fr);gap:0;border:3px solid #8b7cf7;width:min(92vw,450px);aspect-ratio:1;background:#1d1836}
+.cell{display:grid;place-items:center;border:1px solid #3a3460;font-size:clamp(16px,3.5vw,28px);cursor:pointer;user-select:none;color:#eee}
+.cell.given{color:#9fd3ff;font-weight:800;background:#221c40}.cell.sel{background:#3b3470}.cell.bad{color:#ff6b6b}
+.cell:nth-child(3n){border-right:2px solid #8b7cf7}.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #8b7cf7}
+.nums{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.nums button,.ctrl button{padding:10px 14px;border:0;border-radius:10px;background:#2b2550;color:#fff;font-weight:700;cursor:pointer}
+.ctrl{display:flex;gap:8px}.ctrl button{background:#7cf7d4;color:#101018}
+</style></head><body><div id="wrap"><div class="hud">Sudoku &nbsp; <span id="msg" style="color:#7cf7d4"></span></div><div class="board" id="board"></div><div class="nums" id="nums"></div><div class="ctrl"><button id="new">New Puzzle</button><button id="check">Check</button></div></div><script>(()=>{const bEl=document.getElementById('board'),nEl=document.getElementById('nums'),msg=document.getElementById('msg');
+let sol,puz,cur,sel=null;
+function make(){// generate full board
+const g=Array.from({length:9},()=>Array(9).fill(0));
+function ok(r,c,v){for(let i=0;i<9;i++){if(g[r][i]===v||g[i][c]===v)return false}const br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(g[br+i][bc+j]===v)return false;return true}
+function fill(pos){if(pos===81)return true;const r=Math.floor(pos/9),c=pos%9;let nums=[1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-0.5);for(let v of nums){if(ok(r,c,v)){g[r][c]=v;if(fill(pos+1))return true;g[r][c]=0}}return false}
+fill(0);sol=g.map(r=>r.slice());puz=g.map(r=>r.slice());
+let cells=[];for(let r=0;r<9;r++)for(let c=0;c<9;c++)cells.push([r,c]);cells.sort(()=>Math.random()-0.5);
+for(let i=0;i<45;i++){let [r,c]=cells[i];puz[r][c]=0}cur=puz.map(r=>r.slice());sel=null;msg.textContent='';render()}
+function render(){bEl.innerHTML='';for(let r=0;r<9;r++)for(let c=0;c<9;c++){const d=document.createElement('div');d.className='cell';if(puz[r][c])d.classList.add('given');
+if(sel&&sel.r===r&&sel.c===c)d.classList.add('sel');const v=cur[r][c];d.textContent=v||'';if(v&&puz[r][c]===0&&v!==sol[r][c])d.classList.add('bad');
+d.onclick=()=>{if(!puz[r][c]){sel={r,c};render()}};bEl.appendChild(d)}}
+nEl.innerHTML='';for(let v=1;v<=9;v++){const b=document.createElement('button');b.textContent=v;b.onclick=()=>{if(sel){cur[sel.r][sel.c]=v;render();win()}};nEl.appendChild(b)}
+const er=document.createElement('button');er.textContent='Erase';er.onclick=()=>{if(sel){cur[sel.r][sel.c]=0;render()}};nEl.appendChild(er);
+function win(){for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(cur[r][c]!==sol[r][c])return;msg.textContent='Solved!'}
+document.getElementById('new').onclick=make;document.getElementById('check').onclick=()=>{let bad=0;for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(cur[r][c]&&cur[r][c]!==sol[r][c])bad++;msg.textContent=bad?bad+' mistakes':'Looking good!'}; 
+addEventListener('keydown',e=>{if(!sel)return;if(e.key>='1'&&e.key<='9'){cur[sel.r][sel.c]=+e.key;render();win()}if(e.key==='Backspace'||e.key==='Delete'){cur[sel.r][sel.c]=0;render()}});
+make()})();
+</script></body></html>

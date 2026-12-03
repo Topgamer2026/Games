@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Short Life</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#2a2a2a;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:linear-gradient(#87ceeb 0 55%,#7a6652 55%)}</style></head><body><div id="wrap"><div class="hud">Distance: <span id="d">0</span>m</div><canvas id="c" width="800" height="450"></canvas><div class="ctrl"><button id="btn">Start / Restart</button><div class="hint">Arrows/WASD to move and jump. Avoid traps!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),dEl=document.getElementById('d'),btn=document.getElementById('btn');
+let p,obs,run=false,cam,keys={},dead=false;
+function init(){p={x:100,y:320,vy:0,w:24,h:40,on:false};obs=[];run=true;cam=0;dead=false;for(let i=0;i<20;i++)addObs(400+i*300)}
+function addObs(xp){let t=['spike','saw','block'][Math.floor(Math.random()*3)];obs.push({x:xp,type:t,y:t==='saw'?300:340})}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){if(keys['ArrowLeft']||keys['a'])p.x-=4;if(keys['ArrowRight']||keys['d'])p.x+=4;
+p.vy+=0.7;p.y+=p.vy;p.on=false;if(p.y>=320){p.y=320;p.vy=0;p.on=true}
+if((keys['ArrowUp']||keys['w']||keys[' '])&&p.on)p.vy=-12;
+if(p.x>300){let d=p.x-300;p.x=300;cam+=d;obs.forEach(o=>o.x-=d)}dEl.textContent=Math.floor(cam/10);
+obs=obs.filter(o=>o.x>-100);while(obs.length<15)addObs(obs[obs.length-1].x+250+Math.random()*200);
+for(let o of obs){if(o.type==='spike'&&Math.abs(o.x-p.x)<30&&p.y>290){dead=true;run=false}
+if(o.type==='saw'){o.a=(o.a||0)+0.1;if(Math.hypot(o.x-p.x,o.y-p.y)<35){dead=true;run=false}}
+if(o.type==='block'&&p.x+20>o.x&&p.x<o.x+40&&p.y+40>300&&p.y<340){if(p.vy>0&&p.y<310){p.y=300;p.vy=0;p.on=true}else{dead=true;run=false}}}}
+function draw(){x.clearRect(0,0,c.width,c.height);let g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#87ceeb');g.addColorStop(0.55,'#87ceeb');g.addColorStop(0.55,'#8d7964');g.addColorStop(1,'#5d4e37');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+for(let o of obs){if(o.type==='spike'){x.fillStyle='#ccc';x.beginPath();x.moveTo(o.x-15,360);x.lineTo(o.x,310);x.lineTo(o.x+15,360);x.fill()}
+if(o.type==='saw'){x.save();x.translate(o.x,o.y);x.rotate(o.a||0);x.fillStyle='#bbb';x.beginPath();for(let i=0;i<8;i++){let a=i/8*Math.PI*2,r=i%2?20:10;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.restore()}
+if(o.type==='block'){x.fillStyle='#795548';x.fillRect(o.x,300,40,60)}}
+x.fillStyle='#ffccbc';x.fillRect(p.x,p.y-p.h+40,p.w,p.h);x.fillStyle='#333';x.beginPath();x.arc(p.x+12,p.y-p.h+32,10,0,7);x.fill();
+if(dead){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Ouch! Distance: '+Math.floor(cam/10)+'m',c.width/2,c.height/2)}}
+addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);
+btn.onclick=init;init();run=false;loop()})();
+</script></body></html>

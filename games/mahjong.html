@@ -1,2 +1,27 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Mahjong Solitaire</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1a3a2a;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;padding:8px}
+.hud{font-weight:700;font-size:18px}#board{position:relative;width:min(96vw,760px);height:min(72vh,520px)}
+.tile{position:absolute;width:52px;height:68px;border-radius:6px;background:#f5f0e1;color:#222;display:grid;place-items:center;font-size:22px;font-weight:700;border:1px solid #bba;box-shadow:2px 3px 0 #998,3px 5px 8px rgba(0,0,0,.3);cursor:pointer;user-select:none}
+.tile.sel{outline:3px solid #ff5252;background:#fff}.tile.off{opacity:.35;cursor:default}
+button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer}
+.hint{color:rgba(255,255,255,.65);font-size:13px}
+</style></head><body><div id="wrap"><div class="hud">Mahjong Solitaire - Pairs: <span id="p">0</span></div><div id="board"></div><div><button id="btn">New Game</button></div><div class="hint">Match free pairs with the same symbol.</div></div><script>(()=>{const bEl=document.getElementById('board'),pEl=document.getElementById('p');let tiles,sel,pairs;
+const syms=['🀄','🀅','🀆','🎋','🎍','🌸','🍎','🍊','🍋','🍇','🔔','⭐','🌙','☀','🐟','🐢'];
+function init(){tiles=[];sel=null;pairs=0;pEl.textContent=0;
+let layout=[];const layers=[{r:6,c:10,ox:80,oy:60},{r:4,c:6,ox:160,oy:100},{r:2,c:2,ox:240,oy:140}];
+for(let l=0;l<layers.length;l++){let L=layers[l];for(let r=0;r<L.r;r++)for(let c=0;c<L.c;c++)layout.push({r,c,l,x:L.ox+c*54-l*4,y:L.oy+r*70-l*4})}
+let total=layout.length;if(total%2)layout.pop();let pool=[];for(let i=0;i<total/2;i++){let s=syms[i%syms.length];pool.push(s,s)}pool.sort(()=>Math.random()-0.5);
+tiles=layout.map((p,i)=>({...p,sym:pool[i],gone:false}));render()}
+function isFree(t){if(t.gone)return false;let above=tiles.some(o=>!o.gone&&o.l===t.l+1&&Math.abs(o.x-t.x)<40&&Math.abs(o.y-t.y)<50);
+if(above)return false;let left=tiles.some(o=>!o.gone&&o.l===t.l&&o.r===t.r&&o.x===t.x-54);
+let right=tiles.some(o=>!o.gone&&o.l===t.l&&o.r===t.r&&o.x===t.x+54);return !left||!right}
+function render(){bEl.innerHTML='';let sorted=[...tiles].sort((a,b)=>a.l-b.l||a.y-b.y||a.x-b.x);
+for(let t of sorted){if(t.gone)continue;let d=document.createElement('div');d.className='tile'+(sel===t?' sel':'')+(!isFree(t)?' off':'');
+d.style.left=t.x+'px';d.style.top=t.y+'px';d.style.zIndex=100+t.l*10+Math.floor(t.y/10);d.textContent=t.sym;
+d.onclick=()=>click(t);bEl.appendChild(d)}}
+function click(t){if(!isFree(t))return;if(!sel){sel=t;render();return}if(sel===t){sel=null;render();return}
+if(sel.sym===t.sym){sel.gone=true;t.gone=true;pairs++;pEl.textContent=pairs;sel=null;render();if(tiles.every(x=>x.gone))setTimeout(()=>alert('You win!'),50)}
+else{sel=t;render()}}
+document.getElementById('btn').onclick=init;init()})();
+</script></body></html>

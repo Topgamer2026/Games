@@ -1,0 +1,16 @@
+{
+  "id": "learn-to-fly",
+  "title": "Learn to Fly",
+  "category": "Physics",
+  "description": "Launch a determined penguin, upgrade your gear, and soar farther each flight in this addictive physics distance game.",
+  "tags": ["upgrades", "distance", "flying"],
+  "difficulty": "Easy",
+  "controls": "Arrow keys or mouse to steer and activate boosts",
+  "year": 2009,
+  "players": "Solo",
+  "colorA": "#5bc0eb",
+  "colorB": "#f9c74f",
+  "featured": false,
+  "local": "learn-to-fly",
+  "embedUrl": ""
+}

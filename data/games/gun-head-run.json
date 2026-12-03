@@ -1,0 +1,16 @@
+{
+  "id": "gun-head-run",
+  "title": "Gun Head Run",
+  "category": "Action",
+  "description": "Sprint through chaotic levels, blast enemies, and dodge traps in this fast-paced gun-fueled runner.",
+  "tags": ["running", "shooter", "arcade"],
+  "difficulty": "Medium",
+  "controls": "Arrow keys or WASD to move, click or Space to shoot",
+  "year": 2024,
+  "players": "Solo",
+  "colorA": "#ff3b30",
+  "colorB": "#00ff88",
+  "featured": false,
+  "local": "gun-head-run",
+  "embedUrl": ""
+}

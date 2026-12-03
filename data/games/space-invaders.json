@@ -1,3 +1,16 @@
 {
-  "id":"space-invaders","title":"Space Invaders","category":"Arcade","description":"Defend the planet from waves of descending alien invaders.","tags":["space","classic","shooter"],"difficulty":"Medium","controls":"Use arrow keys or A and D to move; Space to fire.","year":1978,"players":"Solo","colorA":"#22c55e","colorB":"#3b82f6","featured":true,"local":"","embedUrl":"https://www.crazygames.com/game/space-invaders"
+  "id": "space-invaders",
+  "title": "Space Invaders",
+  "category": "Arcade",
+  "description": "Defend Earth from waves of descending alien invaders in this classic arcade shooter. Move, shoot, and survive endless attacks.",
+  "tags": ["shooter", "classic", "aliens"],
+  "difficulty": "Medium",
+  "controls": "Arrow keys to move, Space to shoot",
+  "year": 1978,
+  "players": "Solo",
+  "colorA": "#39ff14",
+  "colorB": "#ff073a",
+  "featured": false,
+  "local": "space-invaders",
+  "embedUrl": ""
 }

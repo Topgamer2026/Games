@@ -1,2 +1,26 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Slither.io</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#111820;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#101820}</style></head><body><div id="wrap"><div class="hud">Length: <span id="l">10</span></div><canvas id="c" width="900" height="600"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">Move mouse to steer. Eat orbs, avoid other snakes.</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),lEl=document.getElementById('l'),btn=document.getElementById('btn');
+let me,snakes,orbs,mouse={x:450,y:300},run=true,ang=0;
+function init(){me={pts:Array.from({length:20},(_,i)=>({x:450-i*6,y:300})),r:8,color:'#39ff14'};snakes=[];orbs=[];run=true;ang=0;
+for(let i=0;i<250;i++)orbs.push({x:Math.random()*2000-500,y:Math.random()*1400-400,r:4,color:`hsl(${Math.random()*360},80%,60%)`});
+for(let i=0;i<6;i++){let sx=Math.random()*1800-400,sy=Math.random()*1200-300;let s={pts:Array.from({length:25},(_,j)=>({x:sx-j*6,y:sy})),r:7,color:`hsl(${Math.random()*360},70%,55%)`,a:Math.random()*6.28};snakes.push(s)}}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){let head=me.pts[0];let dx=mouse.x-c.width/2,dy=mouse.y-c.height/2;let ta=Math.atan2(dy,dx);let diff=ta-ang;while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;ang+=diff*0.12;
+let nx=head.x+Math.cos(ang)*3.2,ny=head.y+Math.sin(ang)*3.2;me.pts.unshift({x:nx,y:ny});while(me.pts.length>Math.max(20,me.r*2))me.pts.pop();
+for(let s of snakes){s.a+=(Math.random()-0.5)*0.2;let h=s.pts[0];s.pts.unshift({x:h.x+Math.cos(s.a)*2.5,y:h.y+Math.sin(s.a)*2.5});while(s.pts.length>30)s.pts.pop();
+for(let i=orbs.length-1;i>=0;i--){let o=orbs[i];if(Math.hypot(h.x-o.x,h.y-o.y)<s.r+o.r){orbs.splice(i,1);s.pts.push({...s.pts[s.pts.length-1]})}}}
+for(let i=orbs.length-1;i>=0;i--){let o=orbs[i];if(Math.hypot(head.x-o.x,head.y-o.y)<me.r+o.r){orbs.splice(i,1);me.pts.push({...me.pts[me.pts.length-1]});me.r=Math.min(14,8+me.pts.length/80)}}
+for(let s of snakes){for(let i=0;i<s.pts.length;i+=3){let p=s.pts[i];if(Math.hypot(head.x-p.x,head.y-p.y)<me.r+s.r-2){run=false}}}
+for(let s of snakes){let h=s.pts[0];for(let i=5;i<me.pts.length;i+=4){let p=me.pts[i];if(Math.hypot(h.x-p.x,h.y-p.y)<me.r+s.r){s.dead=true}}}
+snakes=snakes.filter(s=>!s.dead);while(snakes.length<6){let sx=me.x+(Math.random()-0.5)*1200,sy=me.y+(Math.random()-0.5)*800;snakes.push({pts:Array.from({length:25},(_,j)=>({x:sx-j*6,y:sy})),r:7,color:`hsl(${Math.random()*360},70%,55%)`,a:Math.random()*6.28})}
+while(orbs.length<250)orbs.push({x:head.x+(Math.random()-0.5)*1400,y:head.y+(Math.random()-0.5)*900,r:4,color:`hsl(${Math.random()*360},80%,60%)`});
+lEl.textContent=me.pts.length}
+function drawSnake(s){x.strokeStyle=s.color;x.lineWidth=s.r*2;x.lineCap='round';x.lineJoin='round';x.beginPath();s.pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();x.fillStyle='#fff';let h=s.pts[0],a2=Math.atan2((s.pts[0].y-(s.pts[1]||s.pts[0]).y),(s.pts[0].x-(s.pts[1]||s.pts[0]).x));x.beginPath();x.arc(h.x+Math.cos(a2+0.5)*4,h.y+Math.sin(a2+0.5)*4,2,0,7);x.fill();x.beginPath();x.arc(h.x+Math.cos(a2-0.5)*4,h.y+Math.sin(a2-0.5)*4,2,0,7);x.fill()}
+function draw(){x.fillStyle='#101820';x.fillRect(0,0,c.width,c.height);let head=me.pts[0];x.save();x.translate(c.width/2-head.x,c.height/2-head.y);
+for(let o of orbs){x.fillStyle=o.color;x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill()}
+snakes.forEach(drawSnake);drawSnake(me);x.restore();
+if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 36px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2)}}
+c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*(c.width/r.width);mouse.y=(e.clientY-r.top)*(c.height/r.height)});
+c.addEventListener('touchmove',e=>{const r=c.getBoundingClientRect();mouse.x=(e.touches[0].clientX-r.left)*(c.width/r.width);mouse.y=(e.touches[0].clientY-r.top)*(c.height/r.height);e.preventDefault()},{passive:false});
+btn.onclick=init;init();loop()})();
+</script></body></html>

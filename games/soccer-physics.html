@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Soccer Physics</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1b5e20;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:linear-gradient(#87ceeb 0 58%,#4caf50 58%)}</style></head><body><div id="wrap"><div class="hud"><span id="sc">0 - 0</span></div><canvas id="c" width="800" height="420"></canvas><div class="ctrl"><button id="btn">Start / Restart</button><div class="hint">W/Up to jump & kick. First to 5 wins!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sc=document.getElementById('sc'),btn=document.getElementById('btn');
+let p1,p2,ball,run=false,keys={},s1=0,s2=0;
+function init(){p1={x:200,y:280,vy:0,w:28,h:55};p2={x:570,y:280,vy:0,w:28,h:55};ball={x:400,y:200,vx:2,vy:0,r:12};run=true;s1=0;s2=0;sc.textContent='0 - 0'}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){
+if((keys['w']||keys['ArrowUp'])&&p1.y>=280){p1.vy=-11;p1.kick=10}if(p1.kick>0)p1.kick--;p1.vy+=0.6;p1.y+=p1.vy;if(p1.y>280){p1.y=280;p1.vy=0}
+let aiJump=ball.x>350&&Math.abs(ball.x-p2.x)<60&&p2.y>=280;if(aiJump){p2.vy=-11;p2.kick=10}if(p2.kick>0)p2.kick--;p2.vy+=0.6;p2.y+=p2.vy;if(p2.y>280){p2.y=280;p2.vy=0}
+ball.vy+=0.35;ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=0.995;
+if(ball.y>300){ball.y=300;ball.vy*=-0.7}if(ball.y<12){ball.y=12;ball.vy*=-0.7}
+if(ball.x<12){if(ball.y>220){s2++;sc.textContent=s1+' - '+s2;reset(-1)}else{ball.x=12;ball.vx*=-0.8}}
+if(ball.x>788){if(ball.y>220){s1++;sc.textContent=s1+' - '+s2;reset(1)}else{ball.x=788;ball.vx*=-0.8}}
+hit(p1,1);hit(p2,-1);if(s1>=5||s2>=5)run=false}
+function hit(p,dir){let dx=ball.x-(p.x+p.w/2),dy=ball.y-(p.y-p.h/2+20),d=Math.hypot(dx,dy);if(d<40){let nx=dx/d,ny=dy/d;let pow=p.kick>0?10:5;ball.vx=nx*pow+dir*2;ball.vy=ny*pow-3}}
+function reset(dir){ball={x:400,y:150,vx:3*dir,vy:0,r:12};p1.x=200;p1.y=280;p1.vy=0;p2.x=570;p2.y=280;p2.vy=0}
+function draw(){x.clearRect(0,0,c.width,c.height);let g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#87ceeb');g.addColorStop(0.58,'#87ceeb');g.addColorStop(0.58,'#4caf50');g.addColorStop(1,'#2e7d32');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(0,220,50,100);x.strokeRect(750,220,50,100);
+drawP(p1,'#2ecc71');drawP(p2,'#f39c12');
+x.fillStyle='#fff';x.beginPath();x.arc(ball.x,ball.y,ball.r,0,7);x.fill();x.strokeStyle='#333';x.lineWidth=2;x.stroke();
+if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText((s1>=5?'You Win!':'CPU Wins!')+' '+s1+'-'+s2,c.width/2,c.height/2)}}
+function drawP(p,col){x.fillStyle=col;x.fillRect(p.x,p.y-p.h+50,p.w,p.h);x.fillStyle='#ffe0bd';x.beginPath();x.arc(p.x+14,p.y-p.h+38,11,0,7);x.fill();x.strokeStyle=col;x.lineWidth=5;x.beginPath();x.moveTo(p.x+14,p.y-10);x.lineTo(p.x+(p.kick>0?30:14),p.y+15);x.stroke()}
+addEventListener('keydown',e=>{keys[e.key]=true;keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key]=false;keys[e.key.toLowerCase()]=false});
+btn.onclick=init;init();run=false;loop()})();
+</script></body></html>

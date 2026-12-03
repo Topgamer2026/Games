@@ -1,2 +1,43 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Bubble Shooter</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1a1030;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#120a24}</style></head><body><div id="wrap"><div class="hud">Score: <span id="s">0</span></div><canvas id="c" width="480" height="640"></canvas><div class="ctrl"><button id="btn">New Game</button><div class="hint">Aim with mouse/touch, click to shoot. Match 3+ to pop.</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('s'),btn=document.getElementById('btn');
+const R=18,COLS=12,ROWS=14,colors=['#ff4fa3','#6a5cff','#4dd0ff','#7cff6b','#ffd93b','#ff8a5b'];
+let grid,shooter,cur,next,score,over,aim= -Math.PI/2,shot=null;
+function init(){grid=[];for(let r=0;r<ROWS;r++){let row=[];for(let col=0;col<COLS-(r%2);col++)row.push(r<5?colors[Math.floor(Math.random()*colors.length)]:null);grid.push(row)}
+score=0;over=false;shot=null;sEl.textContent=0;cur=randColor();next=randColor();shooter={x:c.width/2,y:c.height-40};draw()}
+function randColor(){let s=new Set();grid.forEach(r=>r.forEach(v=>v&&s.add(v)));let a=[...s];return a.length?a[Math.floor(Math.random()*a.length)]:colors[Math.floor(Math.random()*colors.length)]}
+function cellPos(r,col){let off=(r%2)?R:0;return{x:R+col*R*2+off,y:R+r*(R*1.7)+30}}
+function draw(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#120a24';x.fillRect(0,0,c.width,c.height);
+for(let r=0;r<ROWS;r++)for(let col=0;col<grid[r].length;col++){let v=grid[r][col];if(!v)continue;let p=cellPos(r,col);bubble(p.x,p.y,v)}
+// aim line
+x.strokeStyle='rgba(255,255,255,.25)';x.beginPath();x.moveTo(shooter.x,shooter.y);x.lineTo(shooter.x+Math.cos(aim)*120,shooter.y+Math.sin(aim)*120);x.stroke();
+if(shot)bubble(shot.x,shot.y,shot.color);
+bubble(shooter.x,shooter.y,cur);bubble(shooter.x+60,shooter.y+20,next,12);
+if(over){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2);}}
+function bubble(px,py,color,r=R-1){x.fillStyle=color;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.arc(px-r*0.3,py-r*0.3,r*0.35,0,Math.PI*2);x.fill()}
+function neighbors(r,col){let odd=r%2;let deltas=odd?[[ -1,0],[-1,1],[0,-1],[0,1],[1,0],[1,1]]:[[ -1,-1],[-1,0],[0,-1],[0,1],[1,-1],[1,0]];
+let res=[];for(let [dr,dc] of deltas){let nr=r+dr,nc=col+dc;if(nr>=0&&nr<ROWS&&nc>=0&&nc<grid[nr].length)res.push([nr,nc])}return res}
+function place(shotObj){let best=null,bd=1e9;for(let r=0;r<ROWS;r++)for(let col=0;col<grid[r].length;col++){if(grid[r][col])continue;let p=cellPos(r,col);let d=Math.hypot(p.x-shotObj.x,p.y-shotObj.y);if(d<bd){bd=d;best={r,col}}}
+if(!best)return;grid[best.r][best.col]=shotObj.color;
+// match
+let stack=[[best.r,best.col]],seen=new Set([best.r+','+best.col]),match=[];
+while(stack.length){let [r,col]=stack.pop();if(grid[r][col]!==shotObj.color)continue;match.push([r,col]);for(let [nr,nc] of neighbors(r,col)){let k=nr+','+nc;if(seen.has(k))continue;seen.add(k);if(grid[nr][nc]===shotObj.color)stack.push([nr,nc])}}
+if(match.length>=3){for(let [r,col] of match)grid[r][col]=null;score+=match.length*10;
+// drop floating
+let conn=new Set(),q=[];for(let col=0;col<grid[0].length;col++){if(grid[0][col]){q.push([0,col]);conn.add('0,'+col)}}
+while(q.length){let [r,col]=q.pop();for(let [nr,nc] of neighbors(r,col)){let k=nr+','+nc;if(conn.has(k)||!grid[nr][nc])continue;conn.add(k);q.push([nr,nc])}}
+for(let r=0;r<ROWS;r++)for(let col=0;col<grid[r].length;col++){if(grid[r][col]&&!conn.has(r+','+col)){grid[r][col]=null;score+=5}}
+}
+sEl.textContent=score;
+if(grid.some((row,r)=>r>=ROWS-2&&row.some(v=>v)))over=true;
+cur=next;next=randColor();shot=null;draw()}
+function shoot(){if(shot||over)return;shot={x:shooter.x,y:shooter.y,vx:Math.cos(aim)*9,vy:Math.sin(aim)*9,color:cur}}
+function step(){if(shot){shot.x+=shot.vx;shot.y+=shot.vy;if(shot.x<R||shot.x>c.width-R)shot.vx*=-1;
+let hit=false;if(shot.y<R+30)hit=true;
+for(let r=0;r<ROWS;r++)for(let col=0;col<grid[r].length;col++){if(!grid[r][col])continue;let p=cellPos(r,col);if(Math.hypot(p.x-shot.x,p.y-shot.y)<R*1.8)hit=true}
+if(hit)place(shot)}draw();requestAnimationFrame(step)}
+function setAim(e){const r=c.getBoundingClientRect();const mx=(e.clientX-r.left)*(c.width/r.width),my=(e.clientY-r.top)*(c.height/r.height);aim=Math.atan2(my-shooter.y,mx-shooter.x);if(aim>-0.2)aim=-0.2;if(aim<-Math.PI+0.2)aim=-Math.PI+0.2}
+c.addEventListener('mousemove',setAim);c.addEventListener('click',e=>{setAim(e);shoot()});
+c.addEventListener('touchmove',e=>{setAim(e.touches[0]);e.preventDefault()},{passive:false});
+c.addEventListener('touchstart',e=>{setAim(e.touches[0]);shoot();e.preventDefault()},{passive:false});
+btn.onclick=init;init();step()})();
+</script></body></html>

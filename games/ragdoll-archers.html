@@ -1,2 +1,244 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ragdoll Archers</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;background:#10131f;font-family:system-ui,sans-serif;color:#fff}
+  canvas{display:block;width:100%;height:100%}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:700;font-size:14px;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,12,20,.55);backdrop-filter:blur(2px);gap:12px;text-align:center;padding:24px}
+  .overlay h1{font-size:clamp(28px,5vw,48px);color:#a3ff12;text-transform:uppercase}
+  .overlay p{color:#d9e1f2;max-width:460px}
+  .overlay button{padding:12px 28px;border:0;border-radius:10px;background:#a3ff12;color:#182108;font-weight:800;font-size:16px;cursor:pointer}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><div id="left">You: 100 HP</div><div id="right">Enemy: 100 HP</div></div>
+<div class="overlay" id="overlay">
+  <h1>Ragdoll Archers</h1>
+  <p>Drag from your archer to aim and release to shoot. Hit the enemy before they hit you. Headshots deal extra damage.</p>
+  <button id="startBtn">Play</button>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('overlay');
+  const startBtn = document.getElementById('startBtn');
+  const leftHud = document.getElementById('left');
+  const rightHud = document.getElementById('right');
+  let W, H, dpr, groundY;
+  let player, enemy, arrows, particles, dragging, dragStart, dragCur, running, over, enemyTimer;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio||1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = Math.floor(W*dpr); canvas.height = Math.floor(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    groundY = Math.floor(H*0.8);
+  }
+
+  function makeArcher(x, dir, color) {
+    return { x, y: groundY, dir, color, hp: 100, lean: 0, hitTimer: 0 };
+  }
+
+  function reset() {
+    player = makeArcher(W*0.18, 1, '#7cf7d4');
+    enemy = makeArcher(W*0.82, -1, '#ff6b9d');
+    arrows = [];
+    particles = [];
+    dragging = false; dragStart = null; dragCur = null;
+    running = true; over = false;
+    enemyTimer = 1.2;
+    updateHud();
+  }
+
+  function start() { resize(); reset(); overlay.classList.add('hidden'); }
+
+  function updateHud() {
+    leftHud.textContent = `You: ${Math.max(0, Math.ceil(player.hp))} HP`;
+    rightHud.textContent = `Enemy: ${Math.max(0, Math.ceil(enemy.hp))} HP`;
+  }
+
+  function spawnArrow(from, vx, vy) {
+    arrows.push({ x: from.x, y: from.y - 52, vx, vy, owner: from === player ? 'player' : 'enemy', life: 6, stuck: false });
+  }
+
+  function shoot(from, targetX, targetY) {
+    const ox = from.x;
+    const oy = from.y - 52;
+    let dx = targetX - ox;
+    let dy = targetY - oy;
+    const power = Math.min(900, Math.hypot(dx, dy) * 2.6);
+    const ang = Math.atan2(dy, dx);
+    spawnArrow(from, Math.cos(ang)*power, Math.sin(ang)*power);
+  }
+
+  function enemyShoot() {
+    // aim at player with some randomness
+    const ox = enemy.x, oy = enemy.y - 52;
+    const tx = player.x + (Math.random()-0.5)*30;
+    const ty = player.y - 50 + (Math.random()-0.5)*20;
+    const dx = tx - ox, dy = ty - oy;
+    // ballistic-ish: pick an arc
+    const dist = Math.abs(dx);
+    const t = Math.max(0.7, Math.min(1.4, dist / 600));
+    const vx = dx / t;
+    const vy = dy / t - 0.5 * 700 * t;
+    spawnArrow(enemy, vx + (Math.random()-0.5)*30, vy + (Math.random()-0.5)*30);
+  }
+
+  function hitTest(archer, arrow) {
+    // simple body/head boxes
+    const head = { x: archer.x - 12, y: archer.y - 78, w: 24, h: 24 };
+    const body = { x: archer.x - 16, y: archer.y - 54, w: 32, h: 54 };
+    if (arrow.x > head.x && arrow.x < head.x+head.w && arrow.y > head.y && arrow.y < head.y+head.h) return { part: 'head', dmg: 45 };
+    if (arrow.x > body.x && arrow.x < body.x+body.w && arrow.y > body.y && arrow.y < body.y+body.h) return { part: 'body', dmg: 25 };
+    return null;
+  }
+
+  function blood(x,y,color) {
+    for (let i=0;i<10;i++) particles.push({ x,y,vx:(Math.random()-0.5)*220,vy:(Math.random()-1)*220,life:0.8+Math.random()*0.4,color });
+  }
+
+  function end(msg, title) {
+    running = false; over = true;
+    overlay.classList.remove('hidden');
+    overlay.querySelector('h1').textContent = title;
+    overlay.querySelector('p').textContent = msg;
+    startBtn.textContent = 'Play Again';
+  }
+
+  function update(dt) {
+    particles.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 700*dt; p.life -= dt; });
+    particles = particles.filter(p => p.life > 0);
+    if (!running) return;
+
+    enemyTimer -= dt;
+    if (enemyTimer <= 0) { enemyShoot(); enemyTimer = 1.2 + Math.random()*1.2; }
+
+    for (const a of arrows) {
+      if (a.stuck) { a.life -= dt; continue; }
+      a.vy += 700 * dt;
+      a.x += a.vx * dt;
+      a.y += a.vy * dt;
+      a.life -= dt;
+      if (a.y >= groundY) { a.y = groundY; a.stuck = true; a.vx = 0; a.vy = 0; a.life = 1.5; }
+      const target = a.owner === 'player' ? enemy : player;
+      const hit = hitTest(target, a);
+      if (hit) {
+        target.hp -= hit.dmg;
+        target.hitTimer = 0.25;
+        target.lean = (a.owner === 'player' ? 1 : -1) * 0.25;
+        a.stuck = true; a.life = 0.2; a.vx = 0; a.vy = 0;
+        blood(a.x, a.y, target.color);
+        updateHud();
+        if (target.hp <= 0) {
+          if (target === enemy) end('You defeated the enemy archer!', 'Victory!');
+          else end('The enemy got you this time.', 'Defeat');
+          return;
+        }
+      }
+    }
+    arrows = arrows.filter(a => a.life > 0 && a.x > -100 && a.x < W + 100);
+
+    for (const ar of [player, enemy]) {
+      ar.hitTimer = Math.max(0, ar.hitTimer - dt);
+      ar.lean *= Math.pow(0.001, dt);
+    }
+  }
+
+  function drawArcher(a) {
+    ctx.save();
+    ctx.translate(a.x, a.y);
+    ctx.rotate(a.lean);
+    const c = a.color;
+    // legs
+    ctx.strokeStyle = '#cfd6ea'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-6,-28); ctx.lineTo(-10,0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(6,-28); ctx.lineTo(10,0); ctx.stroke();
+    // body
+    ctx.fillStyle = c; roundRect(-14,-58,28,34,8); ctx.fill();
+    // head
+    ctx.fillStyle = '#f2d2b6'; ctx.beginPath(); ctx.arc(0,-68,12,0,Math.PI*2); ctx.fill();
+    // bow
+    ctx.strokeStyle = '#d6a15b'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(a.dir*18, -44, 22, -Math.PI*0.6, Math.PI*0.6, a.dir < 0); ctx.stroke();
+    // arm
+    ctx.strokeStyle = '#f2d2b6'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(0,-48); ctx.lineTo(a.dir*26,-44); ctx.stroke();
+    ctx.restore();
+  }
+  function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#141a2e'); g.addColorStop(1,'#2a1f3d');
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    // moon
+    ctx.fillStyle = 'rgba(255,255,230,0.9)'; ctx.beginPath(); ctx.arc(W*0.82, H*0.18, 34, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#1b2238'; ctx.beginPath(); ctx.arc(W*0.83, H*0.17, 30, 0, Math.PI*2); ctx.fill();
+    // ground
+    ctx.fillStyle = '#1b2233'; ctx.fillRect(0, groundY, W, H-groundY);
+    ctx.strokeStyle = '#a3ff12'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke();
+
+    drawArcher(player);
+    drawArcher(enemy);
+
+    // arrows
+    for (const a of arrows) {
+      const ang = Math.atan2(a.vy, a.vx);
+      ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.stuck ? ang : ang);
+      ctx.strokeStyle = '#e6edf7'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-14,0); ctx.lineTo(14,0); ctx.stroke();
+      ctx.fillStyle = '#a3ff12'; ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(8,-4); ctx.lineTo(8,4); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // aim line
+    if (dragging && dragStart && dragCur) {
+      const ox = player.x, oy = player.y - 52;
+      const dx = dragCur.x - dragStart.x;
+      const dy = dragCur.y - dragStart.y;
+      const tx = ox - dx;
+      const ty = oy - dy;
+      ctx.strokeStyle = 'rgba(124,247,212,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([6,6]);
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(124,247,212,0.9)'; ctx.beginPath(); ctx.arc(tx, ty, 5, 0, Math.PI*2); ctx.fill();
+    }
+
+    // particles
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, 3, 3);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function getPos(e) { const r = canvas.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; }
+  canvas.addEventListener('pointerdown', e => { if (!running) return; dragging = true; dragStart = getPos(e); dragCur = dragStart; });
+  window.addEventListener('pointermove', e => { if (dragging) dragCur = getPos(e); });
+  window.addEventListener('pointerup', e => {
+    if (!dragging || !running) return;
+    dragging = false;
+    const cur = getPos(e);
+    const ox = player.x, oy = player.y - 52;
+    const tx = ox - (cur.x - dragStart.x);
+    const ty = oy - (cur.y - dragStart.y);
+    const dx = tx - ox, dy = ty - oy;
+    if (Math.hypot(dx,dy) > 20) shoot(player, tx, ty);
+  });
+
+  startBtn.addEventListener('click', start);
+  let last = 0;
+  function loop(ts){ const dt = Math.min(0.033,(ts-last)/1000||0); last=ts; update(dt); draw(); requestAnimationFrame(loop); }
+  window.addEventListener('resize', resize);
+  resize(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

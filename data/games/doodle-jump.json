@@ -1,3 +1,16 @@
 {
-  "id":"doodle-jump","title":"Doodle Jump","category":"Arcade","description":"Leap upward onto platforms and climb as high as you can.","tags":["jump","platform","arcade"],"difficulty":"Medium","controls":"Move with the arrow keys or left and right controls.","year":2009,"players":"Solo","colorA":"#84cc16","colorB":"#22d3ee","featured":false,"local":"","embedUrl":"https://www.crazygames.com/t/doodle-jump"
+  "id": "doodle-jump",
+  "title": "Doodle Jump",
+  "category": "Platformer",
+  "description": "Bounce ever higher by landing on platforms in this classic arcade climber. Dodge monsters and black holes as you chase a new high score!",
+  "tags": ["jumping", "arcade", "challenge"],
+  "difficulty": "Medium",
+  "controls": "Tilt or use arrow keys to move and jump automatically",
+  "year": 2009,
+  "players": "Solo",
+  "colorA": "#76d93a",
+  "colorB": "#29b6f6",
+  "featured": false,
+  "local": "doodle-jump",
+  "embedUrl": ""
 }

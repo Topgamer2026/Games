@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Gun Head Run</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1a1a2e;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:linear-gradient(#2a2a4a,#1a1a2e)}</style></head><body><div id="wrap"><div class="hud">Score: <span id="s">0</span> &nbsp; Ammo: <span id="a">10</span></div><canvas id="c" width="800" height="450"></canvas><div class="ctrl"><button id="btn">Start / Restart</button><div class="hint">Space/Click to shoot. Up/W to jump. Hit gates to gain ammo!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('s'),aEl=document.getElementById('a'),btn=document.getElementById('btn');
+let p,obs,gates,bullets,run=false,score,ammo,t;
+function init(){p={x:120,y:340,vy:0,w:30,h:40};obs=[];gates=[];bullets=[];run=true;score=0;ammo=10;t=0;sEl.textContent=0;aEl.textContent=10}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){t++;p.vy+=0.7;p.y+=p.vy;if(p.y>340){p.y=340;p.vy=0}
+if(t%90===0)obs.push({x:c.width+20,y:340,w:30,h:40,hp:2});
+if(t%140===0)gates.push({x:c.width+20,y:260,w:60,h:80,val:5});
+obs.forEach(o=>o.x-=5);gates.forEach(g=>g.x-=5);bullets.forEach(b=>b.x+=10);
+bullets=bullets.filter(b=>b.x<c.width+20&&!b.dead);obs=obs.filter(o=>o.x>-40&&!o.dead);gates=gates.filter(g=>g.x>-80&&!g.dead);
+for(let b of bullets){for(let o of obs){if(!b.dead&&!o.dead&&b.x>o.x&&b.x<o.x+o.w&&b.y>o.y-o.h&&b.y<o.y+10){o.hp--;b.dead=true;if(o.hp<=0){o.dead=true;score+=20;sEl.textContent=score}}}
+for(let g of gates){if(!b.dead&&!g.dead&&b.x>g.x&&b.x<g.x+g.w&&b.y>g.y&&b.y<g.y+g.h){g.dead=true;b.dead=true;ammo+=g.val;aEl.textContent=ammo}}}
+for(let o of obs){if(!o.dead&&Math.abs(o.x-p.x)<30&&p.y>300)run=false}
+score++;if(t%10===0)sEl.textContent=score}
+function draw(){x.clearRect(0,0,c.width,c.height);let g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#2a2a4a');g.addColorStop(1,'#12122a');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+x.fillStyle='#444';x.fillRect(0,380,c.width,70);
+x.fillStyle='#ff3b30';for(let o of obs){if(o.dead)continue;x.fillRect(o.x,o.y-o.h+40,o.w,o.h)}
+for(let g2 of gates){if(g2.dead)continue;x.fillStyle='#00ff88';x.fillRect(g2.x,g2.y,g2.w,g2.h);x.fillStyle='#111';x.font='bold 20px system-ui';x.textAlign='center';x.fillText('+'+g2.val,g2.x+30,g2.y+45)}
+x.fillStyle='#ffcc00';bullets.forEach(b=>{if(!b.dead)x.fillRect(b.x,b.y-3,12,6)});
+x.fillStyle='#7cf7d4';x.fillRect(p.x,p.y-p.h+40,p.w,p.h);x.fillStyle='#333';x.fillRect(p.x+22,p.y-p.h+50,18,8);
+if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2)}}
+function shoot(){if(ammo>0){ammo--;aEl.textContent=ammo;bullets.push({x:p.x+40,y:p.y-20})}}
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')&&p&&p.y>=340){p.vy=-13;e.preventDefault()}if(e.key===' '){shoot();e.preventDefault()}});
+c.addEventListener('click',shoot);
+btn.onclick=init;init();run=false;loop()})();
+</script></body></html>

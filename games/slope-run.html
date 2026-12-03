@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Slope Run</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#05070f;font-family:system-ui,sans-serif;color:#fff}canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:700;text-shadow:0 2px 8px #000}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35)} .card{background:rgba(10,14,28,.85);border:1px solid rgba(255,255,255,.12);padding:28px;border-radius:16px;text-align:center;max-width:460px} h1{color:#7cf7d4;font-size:44px;margin-bottom:8px;text-transform:uppercase} p{color:#c9d4ea;margin-bottom:16px} button{padding:12px 28px;border:0;border-radius:10px;background:#7cf7d4;color:#081018;font-weight:800;cursor:pointer} .hidden{display:none}
+</style></head><body><canvas id="c"></canvas><div class="hud"><div id="sc">Score: 0</div><div>Left/Right or A/D</div></div>
+<div class="ov" id="ov"><div class="card"><h1>Slope Run</h1><p>Steer the ball down the neon slope. Avoid red obstacles and don't fall off.</p><button id="btn">Play</button></div></div>
+<script>
+(()=>{const c=document.getElementById('c'),ctx=c.getContext('2d'),ov=document.getElementById('ov'),btn=document.getElementById('btn'),sc=document.getElementById('sc');
+let W,H,dpr,ball,tiles,obs,score,speed,running=false,keys={},t=0;
+function rs(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+function reset(){ball={x:0,y:1.2,z:0,vx:0,vy:0,r:0.5};tiles=[];obs=[];score=0;speed=9;t=0;running=true;ov.classList.add('hidden');for(let z=0;z<80;z++)spawn(z*-2)}
+function spawn(z){const w=5.5;tiles.push({z,w});if(z<-10&&Math.random()<0.35){const x=(Math.random()-0.5)*(w-1.6);obs.push({x,y:0.5,z,w:0.8+Math.random()*0.8,h:0.8,d:0.8})}}
+function project(x,y,z){const cz=z-ball.z+6;const scale=420/Math.max(0.5,cz);return {x:W/2 + (x-ball.x)*scale, y:H*0.62 - (y-ball.y)*scale, s:scale}}
+function end(){running=false;ov.classList.remove('hidden');ov.querySelector('h1').textContent='Crashed!';ov.querySelector('p').textContent=`Score: ${Math.floor(score)}. Press Play to retry.`}
+let last=0;function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;update(dt);draw();requestAnimationFrame(loop)}
+function update(dt){if(!running)return;t+=dt;speed=Math.min(20,9+t*0.25);score+=dt*speed*2;sc.textContent='Score: '+Math.floor(score);
+const dir=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);ball.vx+=dir*28*dt;ball.vx*=0.92;ball.x+=ball.vx*dt;ball.z-=speed*dt;ball.y=1.2+Math.sin(t*6)*0.03;
+while(tiles.length && tiles[0].z-ball.z>10)tiles.shift();
+const lastZ=tiles.length?tiles[tiles.length-1].z:0;while(lastZ>ball.z-160){spawn(lastZ-2);break}
+if(tiles.length<120){for(let i=0;i<5;i++)spawn((tiles[tiles.length-1]?.z??0)-2)}
+const on=tiles.find(tl=>Math.abs(tl.z-ball.z)<1.2);if(!on||Math.abs(ball.x)>on.w/2+0.2) return end();
+for(const o of obs){if(Math.abs(o.z-ball.z)<0.8 && Math.abs(o.x-ball.x)<(o.w/2+ball.r) && ball.y<o.h+0.5) return end()}}
+function draw(){ctx.clearRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05070f');g.addColorStop(1,'#121a33');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+// stars
+ctx.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<80;i++){const sx=(i*97)%W, sy=(i*53)%Math.floor(H*0.5);ctx.fillRect(sx,sy,(i%3)+1,(i%3)+1)}
+const visTiles=tiles.filter(tl=>tl.z-ball.z<2 && tl.z-ball.z>-140).sort((a,b)=>a.z-b.z);
+for(const tl of visTiles){const p1=project(-tl.w/2,0,tl.z-1),p2=project(tl.w/2,0,tl.z-1),p3=project(tl.w/2,0,tl.z+1),p4=project(-tl.w/2,0,tl.z+1);
+ctx.fillStyle='rgba(124,247,212,0.08)';ctx.strokeStyle='rgba(124,247,212,0.6)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.lineTo(p4.x,p4.y);ctx.closePath();ctx.fill();ctx.stroke()}
+const visObs=obs.filter(o=>o.z-ball.z<2&&o.z-ball.z>-140).sort((a,b)=>a.z-b.z);
+for(const o of visObs){const b1=project(o.x-o.w/2,0,o.z-o.d/2),b2=project(o.x+o.w/2,0,o.z-o.d/2),b3=project(o.x+o.w/2,0,o.z+o.d/2),b4=project(o.x-o.w/2,0,o.z+o.d/2);
+const t1=project(o.x-o.w/2,o.h,o.z-o.d/2),t2=project(o.x+o.w/2,o.h,o.z-o.d/2),t3=project(o.x+o.w/2,o.h,o.z+o.d/2),t4=project(o.x-o.w/2,o.h,o.z+o.d/2);
+ctx.fillStyle='rgba(255,80,100,.85)';ctx.strokeStyle='rgba(255,180,190,.9)';
+poly([t1,t2,t3,t4]);poly([b1,b2,t2,t1]);poly([b2,b3,t3,t2]);poly([b3,b4,t4,t3]);poly([b4,b1,t1,t4])}
+const bp=project(ball.x,ball.y,ball.z);ctx.fillStyle='#7cf7d4';ctx.beginPath();ctx.arc(bp.x,bp.y,Math.max(6,ball.r*bp.s),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+function poly(pts){ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.fill();ctx.stroke()}
+addEventListener('resize',rs);addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'&&!running)reset()});addEventListener('keyup',e=>keys[e.code]=false);btn.addEventListener('click',reset);rs();requestAnimationFrame(loop)})();
+</script></body></html>

@@ -1,2 +1,27 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Fruit Ninja</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#2b1a0e;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:linear-gradient(#4a2f18,#1f1208)}</style></head><body><div id="wrap"><div class="hud">Score: <span id="s">0</span> &nbsp; Lives: <span id="l">3</span></div><canvas id="c" width="800" height="500"></canvas><div class="ctrl"><button id="btn">Start / Restart</button><div class="hint">Swipe/drag across fruit to slice. Avoid bombs!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('s'),lEl=document.getElementById('l'),btn=document.getElementById('btn');
+let fruits,score,lives,run=false,trail=[],spawnT=0;
+const cols=['#ff4d4d','#ffcc00','#66cc33','#ff8c00','#cc66ff'];
+function init(){fruits=[];score=0;lives=3;run=true;trail=[];spawnT=0;sEl.textContent=0;lEl.textContent=3}
+function spawn(){let bomb=Math.random()<0.15;fruits.push({x:100+Math.random()*600,y:c.height+30,vx:(Math.random()-0.5)*4,vy:-12-Math.random()*4,r:28,color:bomb?'#333':cols[Math.floor(Math.random()*cols.length)],bomb,sliced:false})}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){spawnT++;if(spawnT>40){spawnT=0;spawn()}
+for(let f of fruits){f.vy+=0.25;f.x+=f.vx;f.y+=f.vy}
+for(let f of fruits){if(!f.sliced&&!f.bomb&&f.y>c.height+40){f.sliced=true;lives--;lEl.textContent=lives;if(lives<=0)run=false}}
+fruits=fruits.filter(f=>f.y<c.height+80&&!f.dead);
+trail=trail.filter(t=>Date.now()-t.t<120)}
+function draw(){let g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#5a3518');g.addColorStop(1,'#1f1208');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+for(let f of fruits){if(f.dead)continue;x.fillStyle=f.color;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill();
+if(f.bomb){x.fillStyle='#f00';x.font='bold 20px system-ui';x.textAlign='center';x.fillText('B',f.x,f.y+7)}
+else{x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.arc(f.x-7,f.y-8,f.r*0.35,0,7);x.fill()}}
+if(trail.length>1){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=4;x.beginPath();x.moveTo(trail[0].x,trail[0].y);for(let t of trail)x.lineTo(t.x,t.y);x.stroke()}
+if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2);x.font='18px system-ui';x.fillText('Score: '+score,c.width/2,c.height/2+32)}}
+function sliceAt(px,py){trail.push({x:px,y:py,t:Date.now()});for(let f of fruits){if(f.sliced||f.dead)continue;if(Math.hypot(f.x-px,f.y-py)<f.r){if(f.bomb){run=false;f.dead=true}else{f.sliced=true;f.dead=true;score+=10;sEl.textContent=score}}}}
+function pos(e){const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(c.width/r.width),y:(t.clientY-r.top)*(c.height/r.height)}}
+let down=false;c.addEventListener('mousedown',e=>{down=true;sliceAt(...Object.values(pos(e)))});
+c.addEventListener('mousemove',e=>{if(down)sliceAt(...Object.values(pos(e)))});addEventListener('mouseup',()=>down=false);
+c.addEventListener('touchstart',e=>{down=true;sliceAt(...Object.values(pos(e)));e.preventDefault()},{passive:false});
+c.addEventListener('touchmove',e=>{if(down)sliceAt(...Object.values(pos(e)));e.preventDefault()},{passive:false});
+c.addEventListener('touchend',()=>down=false);
+btn.onclick=init;init();run=false;loop()})();
+</script></body></html>

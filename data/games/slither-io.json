@@ -1,3 +1,16 @@
 {
-  "id":"slither-io","title":"Slither.io","category":"Action","description":"Eat glowing orbs and grow longer than every rival snake.","tags":["multiplayer","io","snake"],"difficulty":"Medium","controls":"Move with the mouse; hold to boost.","year":2016,"players":"Multiplayer","colorA":"#22c55e","colorB":"#06b6d4","featured":true,"local":"","embedUrl":"https://slither.io/"
+  "id": "slither-io",
+  "title": "Slither.io",
+  "category": "Arcade",
+  "description": "Slither through a neon arena, gobble glowing orbs to grow, and trap rivals into crashing into your body to become the longest snake alive.",
+  "tags": ["snake", "multiplayer", "growth"],
+  "difficulty": "Medium",
+  "controls": "Move mouse or drag to steer; boost with click or Space",
+  "year": 2016,
+  "players": "Multiplayer",
+  "colorA": "#39ff14",
+  "colorB": "#ff073a",
+  "featured": false,
+  "local": "slither-io",
+  "embedUrl": ""
 }

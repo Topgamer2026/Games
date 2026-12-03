@@ -1,2 +1,38 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Checkers</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1a120b;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}
+.hud{font-weight:700;font-size:18px}#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,560px);aspect-ratio:1;border:4px solid #5a3b1e;border-radius:8px;overflow:hidden}
+.sq{display:grid;place-items:center;font-size:0}.dark{background:#6b4423}.light{background:#e8cfa0}
+.piece{width:72%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.4);cursor:pointer}
+.r{background:radial-gradient(circle at 35% 35%,#ff6b6b,#b71c1c)}.b{background:radial-gradient(circle at 35% 35%,#777,#111)}
+.k::after{content:'K';color:#ffd700;font-size:clamp(14px,3vw,26px);font-weight:900;display:grid;place-items:center;height:100%}
+.sel{outline:4px solid #ffd54f;outline-offset:-2px}.hint2{outline:4px solid rgba(124,247,212,.8);outline-offset:-4px;cursor:pointer}
+button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer}
+</style></head><body><div id="wrap"><div class="hud" id="hud">Checkers - Your turn (Red)</div><div id="board"></div><div><button id="btn">New Game</button></div><div style="color:#c9b08a;font-size:13px">Click a piece, then a highlighted square. Captures are forced.</div></div><script>(()=>{const bEl=document.getElementById('board'),hud=document.getElementById('hud');
+let board,turn,sel,moves;
+function init(){board=Array.from({length:8},()=>Array(8).fill(null));turn='r';sel=null;moves=[];
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){if((r+c)%2===1){if(r<3)board[r][c]={c:'b',k:false};if(r>4)board[r][c]={c:'r',k:false}}}render()}
+function inB(r,c){return r>=0&&r<8&&c>=0&&c<8}
+function getMoves(r,c,onlyCaps=false){const p=board[r][c];if(!p)return[];let dirs=[];if(p.c==='r'||p.k)dirs.push([-1,-1],[-1,1]);if(p.c==='b'||p.k)dirs.push([1,-1],[1,1]);
+let res=[],caps=[];for(let [dr,dc] of dirs){let r1=r+dr,c1=c+dc;if(inB(r1,c1)&&!board[r1][c1]&&!onlyCaps)res.push({r:r1,c:c1,cap:null});
+let r2=r+dr*2,c2=c+dc*2;if(inB(r2,c2)&&!board[r2][c2]&&board[r1][c1]&&board[r1][c1].c!==p.c)caps.push({r:r2,c:c2,cap:{r:r1,c:c1}})}
+return caps.length?caps:(onlyCaps?[]:res)}
+function allMoves(color){let caps=[],norm=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=board[r][c];if(!p||p.c!==color)continue;let m=getMoves(r,c);for(let mv of m){(mv.cap?caps:norm).push({fr:r,fc:c,...mv})}}return caps.length?caps:norm}
+function render(){bEl.innerHTML='';let am=allMoves(turn);let forced=new Set(am.filter(m=>m.cap).map(m=>m.fr+','+m.fc));
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=document.createElement('div');sq.className='sq '+(((r+c)%2)?'dark':'light');
+if(sel&&sel.r===r&&sel.c===c)sq.classList.add('sel');if(moves.some(m=>m.r===r&&m.c===c))sq.classList.add('hint2');
+let p=board[r][c];if(p){const d=document.createElement('div');d.className='piece '+p.c+(p.k?' k':'');if(p.c===turn&&(!forced.size||forced.has(r+','+c)))d.style.outline='2px solid rgba(255,255,255,.25)';
+d.onclick=(e)=>{e.stopPropagation();if(p.c!==turn)return;sel={r,c};moves=getMoves(r,c);let capsOnly=allMoves(turn).some(m=>m.cap);if(capsOnly)moves=moves.filter(m=>m.cap);render()};sq.appendChild(d)}
+sq.onclick=()=>{if(!sel)return;let mv=moves.find(m=>m.r===r&&m.c===c);if(!mv)return;doMove(sel.r,sel.c,mv)};bEl.appendChild(sq)}
+let over=gameOver();hud.textContent=over?over:(turn==='r'?'Checkers - Your turn (Red)':'Checkers - Black thinking...')}
+function doMove(fr,fc,mv){let p=board[fr][fc];board[mv.r][mv.c]=p;board[fr][fc]=null;if(mv.cap)board[mv.cap.r][mv.cap.c]=null;
+if(p.c==='r'&&mv.r===0)p.k=true;if(p.c==='b'&&mv.r===7)p.k=true;
+if(mv.cap){let more=getMoves(mv.r,mv.c,true);if(more.length){sel={r:mv.r,c:mv.c};moves=more;render();if(turn==='b')setTimeout(aiStep,350);return}}
+sel=null;moves=[];turn=turn==='r'?'b':'r';render();if(turn==='b'&&!gameOver())setTimeout(aiMove,350)}
+function aiStep(){let mv=moves[Math.floor(Math.random()*moves.length)];doMove(sel.r,sel.c,mv)}
+function aiMove(){let am=allMoves('b');if(!am.length){render();return}
+am.sort((a,b)=>(b.cap?10:0)-(a.cap?10:0)+Math.random()-0.5);let m=am[0];sel={r:m.fr,c:m.fc};moves=getMoves(m.fr,m.fc);let capsOnly=am.some(x=>x.cap);if(capsOnly)moves=moves.filter(x=>x.cap);doMove(m.fr,m.fc,moves.find(x=>x.r===m.r&&x.c===m.c))}
+function gameOver(){let rC=0,bC=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=board[r][c];if(p){if(p.c==='r')rC++;else bC++}}
+if(!rC)return'Black wins!';if(!bC)return'Red wins!';if(!allMoves(turn).length)return(turn==='r'?'Black':'Red')+' wins!';return null}
+document.getElementById('btn').onclick=init;init()})();
+</script></body></html>

@@ -1,3 +1,16 @@
 {
-  "id":"bloons-td","title":"Bloons TD","category":"Strategy","description":"Build towers and pop every bloon before it reaches the exit.","tags":["tower-defense","strategy","balls"],"difficulty":"Hard","controls":"Place and upgrade towers with the mouse.","year":2007,"players":"Solo","colorA":"#ef4444","colorB":"#0ea5e9","featured":true,"local":"","embedUrl":"https://ninjakiwi.com/Games/Tower-Defense/Play/Bloons-Tower-Defense.html"
+  "id": "bloons-td",
+  "title": "Bloons TD",
+  "category": "Strategy",
+  "description": "Build monkey towers and pop wave after wave of bloons in this classic tower defense game. Plan your defenses and stop them before they escape!",
+  "tags": ["tower-defense", "monkeys", "waves"],
+  "difficulty": "Medium",
+  "controls": "Click or tap to place and upgrade towers on the map",
+  "year": 2007,
+  "players": "Solo",
+  "colorA": "#ff8c1a",
+  "colorB": "#ffd23f",
+  "featured": false,
+  "local": "bloons-td",
+  "embedUrl": ""
 }

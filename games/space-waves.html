@@ -1,2 +1,21 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Space Waves</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#0d0020;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#0d0020}</style></head><body><div id="wrap"><div class="hud">Score: <span id="s">0</span></div><canvas id="c" width="800" height="450"></canvas><div class="ctrl"><button id="btn">Start / Restart</button><div class="hint">Hold Space/Click to rise, release to fall</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('s'),btn=document.getElementById('btn');
+let p,obs,run=false,hold=false,score,cam;
+function init(){p={y:225,vy:0};obs=[];run=true;hold=false;score=0;cam=0;for(let i=0;i<20;i++)add(i*200+400);sEl.textContent=0}
+function add(px){let gap=120+Math.random()*60,cy=80+Math.random()*(c.height-160);obs.push({x:px,cy,gap,w:40})}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){p.vy+=(hold?-0.5:0.4);p.vy=Math.max(-6,Math.min(6,p.vy));p.y+=p.vy;cam+=4;score=Math.floor(cam/10);sEl.textContent=score;
+if(obs[obs.length-1].x-cam<900)add(cam+900);obs=obs.filter(o=>o.x-cam>-100);
+for(let o of obs){let ox=o.x-cam;if(ox<120&&ox+o.w>60){if(p.y-10<o.cy-o.gap/2||p.y+10>o.cy+o.gap/2)run=false}}
+if(p.y<0||p.y>c.height)run=false}
+function draw(){x.fillStyle='#0d0020';x.fillRect(0,0,c.width,c.height);
+for(let i=0;i<50;i++){x.fillStyle='rgba(255,255,255,.3)';x.fillRect((i*97-cam*0.2)%800, (i*53)%450,2,2)}
+for(let o of obs){let ox=o.x-cam;x.fillStyle='#7c00ff';x.fillRect(ox,0,o.w,o.cy-o.gap/2);x.fillRect(ox,o.cy+o.gap/2,o.w,c.height);
+x.fillStyle='#00ffcc';x.fillRect(ox,o.cy-o.gap/2-6,o.w,6);x.fillRect(ox,o.cy+o.gap/2,o.w,6)}
+x.fillStyle='#00ffcc';x.beginPath();x.moveTo(100, p.y);x.lineTo(70,p.y-10);x.lineTo(70,p.y+10);x.closePath();x.fill();
+if(!run){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2);x.font='18px system-ui';x.fillText('Score: '+score,c.width/2,c.height/2+32)}}
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();hold=true}});addEventListener('keyup',e=>{if(e.code==='Space')hold=false});
+c.addEventListener('mousedown',()=>hold=true);addEventListener('mouseup',()=>hold=false);
+c.addEventListener('touchstart',e=>{e.preventDefault();hold=true},{passive:false});c.addEventListener('touchend',()=>hold=false);
+btn.onclick=init;init();run=false;loop()})();
+</script></body></html>

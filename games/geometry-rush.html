@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometry Rush</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;background:#0a0e17;font-family:system-ui,sans-serif;color:#fff}
+  canvas{display:block;width:100%;height:100%}
+  .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:700;font-size:14px;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,14,23,.55);backdrop-filter:blur(2px);gap:12px;text-align:center;padding:24px}
+  .overlay h1{font-size:clamp(28px,5vw,48px);letter-spacing:-.02em;color:#00e5ff;text-transform:uppercase}
+  .overlay p{color:#c9d4ea;max-width:420px}
+  .overlay button{padding:12px 28px;border:0;border-radius:10px;background:#00e5ff;color:#081018;font-weight:800;font-size:16px;cursor:pointer}
+  .overlay button:hover{filter:brightness(1.08)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><div id="score">Score: 0</div><div id="best">Best: 0</div></div>
+<div class="overlay" id="overlay">
+  <h1>Geometry Rush</h1>
+  <p>Jump over spikes and survive. Tap, click, or press Space/Up to jump.</p>
+  <button id="startBtn">Play</button>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const startBtn = document.getElementById('startBtn');
+  let W, H, groundY, dpr;
+  let player, obstacles, particles, speed, score, best, running, dead, spawnTimer, hue;
+  best = Number(localStorage.getItem('gr_best') || 0);
+  bestEl.textContent = 'Best: ' + best;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.floor(window.innerWidth);
+    H = Math.floor(window.innerHeight);
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    groundY = Math.floor(H * 0.78);
+  }
+
+  function reset() {
+    player = { x: W * 0.18, y: groundY - 36, w: 36, h: 36, vy: 0, onGround: true, rot: 0 };
+    obstacles = [];
+    particles = [];
+    speed = 360;
+    score = 0;
+    spawnTimer = 0;
+    hue = 180;
+    dead = false;
+    running = true;
+  }
+
+  function spawnObstacle() {
+    const type = Math.random() < 0.65 ? 'spike' : 'block';
+    if (type === 'spike') {
+      const size = 28 + Math.random() * 22;
+      obstacles.push({ type, x: W + 40, y: groundY, w: size, h: size });
+    } else {
+      const h = 30 + Math.random() * 40;
+      const w = 30 + Math.random() * 30;
+      obstacles.push({ type, x: W + 40, y: groundY - h, w, h });
+    }
+  }
+
+  function jump() {
+    if (!running) { start(); return; }
+    if (dead) { start(); return; }
+    if (player.onGround) { player.vy = -720; player.onGround = false; }
+  }
+
+  function start() {
+    resize();
+    reset();
+    overlay.classList.add('hidden');
+  }
+
+  function die() {
+    dead = true;
+    running = false;
+    if (score > best) { best = score; localStorage.setItem('gr_best', String(best)); bestEl.textContent = 'Best: ' + best; }
+    for (let i = 0; i < 24; i++) particles.push({ x: player.x + player.w/2, y: player.y + player.h/2, vx: (Math.random()-0.5)*400, vy: (Math.random()-0.8)*400, life: 1, c: `hsl(${hue},100%,60%)` });
+    overlay.classList.remove('hidden');
+    overlay.querySelector('h1').textContent = 'Crashed!';
+    overlay.querySelector('p').textContent = `Score: ${score} · Best: ${best}. Tap to retry.`;
+    startBtn.textContent = 'Retry';
+  }
+
+  function rectsOverlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function update(dt) {
+    if (!running) {
+      particles.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 900*dt; p.life -= dt*1.5; });
+      particles = particles.filter(p => p.life > 0);
+      return;
+    }
+    hue = (hue + dt * 40) % 360;
+    speed += dt * 8;
+    score += dt * 10;
+    scoreEl.textContent = 'Score: ' + Math.floor(score);
+
+    player.vy += 1800 * dt;
+    player.y += player.vy * dt;
+    if (player.y >= groundY - player.h) { player.y = groundY - player.h; player.vy = 0; player.onGround = true; player.rot = Math.round(player.rot / (Math.PI/2)) * (Math.PI/2); }
+    else { player.onGround = false; player.rot += dt * 6; }
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) { spawnObstacle(); spawnTimer = 0.9 + Math.random() * 0.8 - Math.min(0.4, speed/3000); if (spawnTimer < 0.45) spawnTimer = 0.45; }
+
+    for (const o of obstacles) o.x -= speed * dt;
+    obstacles = obstacles.filter(o => o.x + o.w > -50);
+
+    const pbox = { x: player.x + 4, y: player.y + 4, w: player.w - 8, h: player.h - 8 };
+    for (const o of obstacles) {
+      let obox;
+      if (o.type === 'spike') obox = { x: o.x + o.w*0.2, y: groundY - o.h*0.8, w: o.w*0.6, h: o.h*0.8 };
+      else obox = { x: o.x, y: o.y, w: o.w, h: o.h };
+      if (rectsOverlap(pbox, obox)) { die(); return; }
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0a0e17'); g.addColorStop(1, '#141b2d');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // grid
+    ctx.strokeStyle = 'rgba(0,229,255,0.08)'; ctx.lineWidth = 1;
+    const offset = (Date.now() / 1000 * speed * 0.3) % 60;
+    for (let x = -offset; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, groundY); ctx.stroke(); }
+    for (let y = 0; y < groundY; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    // ground
+    ctx.fillStyle = '#111827'; ctx.fillRect(0, groundY, W, H - groundY);
+    ctx.strokeStyle = `hsl(${hue},100%,55%)`; ctx.lineWidth = 3; ctx.shadowColor = `hsl(${hue},100%,55%)`; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke(); ctx.shadowBlur = 0;
+
+    // obstacles
+    for (const o of obstacles) {
+      if (o.type === 'spike') {
+        ctx.fillStyle = '#ff2e88';
+        ctx.beginPath(); ctx.moveTo(o.x, groundY); ctx.lineTo(o.x + o.w/2, groundY - o.h); ctx.lineTo(o.x + o.w, groundY); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+      } else {
+        ctx.fillStyle = '#7c4dff';
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.strokeRect(o.x, o.y, o.w, o.h);
+      }
+    }
+
+    // player
+    if (!dead) {
+      ctx.save();
+      ctx.translate(player.x + player.w/2, player.y + player.h/2);
+      ctx.rotate(player.rot);
+      ctx.fillStyle = `hsl(${hue},100%,55%)`;
+      ctx.shadowColor = `hsl(${hue},100%,55%)`; ctx.shadowBlur = 18;
+      ctx.fillRect(-player.w/2, -player.h/2, player.w, player.h);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2; ctx.strokeRect(-player.w/2, -player.h/2, player.w, player.h);
+      ctx.fillStyle = '#0a0e17';
+      ctx.fillRect(2, -8, 8, 8); ctx.fillRect(2, 4, 8, 4);
+      ctx.restore();
+    }
+
+    // particles
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x, p.y, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  let last = 0;
+  function loop(ts) {
+    const dt = Math.min(0.033, (ts - last) / 1000 || 0);
+    last = ts;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('keydown', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); } });
+  canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); jump(); });
+  startBtn.addEventListener('click', start);
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

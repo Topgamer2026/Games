@@ -1,2 +1,23 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Shell Shockers Mini</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#2a2520;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#3a3530}</style></head><body><div id="wrap"><div class="hud">HP: <span id="hp">100</span> &nbsp; Kills: <span id="k">0</span></div><canvas id="c" width="900" height="550"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">WASD move, mouse aim, click shoot. Egg arena battle!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),hpEl=document.getElementById('hp'),kEl=document.getElementById('k'),btn=document.getElementById('btn');
+let me,enemies,bullets,keys={},mouse={x:450,y:275},down=false,run=true,kills=0;
+function init(){me={x:450,y:275,hp:100,cd:0};enemies=[];bullets=[];kills=0;run=true;for(let i=0;i<5;i++)spawnE();hpEl.textContent=100;kEl.textContent=0}
+function spawnE(){enemies.push({x:Math.random()*800+50,y:Math.random()*450+50,hp:40,cd:Math.random()*60,spd:1+Math.random()*0.8,col:`hsl(${Math.random()*360},60%,55%)`})}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){let sp=3;if(keys['w'])me.y-=sp;if(keys['s'])me.y+=sp;if(keys['a'])me.x-=sp;if(keys['d'])me.x+=sp;me.x=Math.max(20,Math.min(880,me.x));me.y=Math.max(20,Math.min(530,me.y));
+if(down&&me.cd<=0){let a=Math.atan2(mouse.y-me.y,mouse.x-me.x);bullets.push({x:me.x,y:me.y,vx:Math.cos(a)*9,vy:Math.sin(a)*9,friendly:true,life:60});me.cd=14}if(me.cd>0)me.cd--;
+bullets.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.life--});bullets=bullets.filter(b=>b.life>0);
+for(let b of bullets){if(b.friendly){for(let e of enemies){if(e.dead)continue;if(Math.hypot(b.x-e.x,b.y-e.y)<20){e.hp-=25;b.life=0;if(e.hp<=0){e.dead=true;kills++;kEl.textContent=kills}}}}else{if(Math.hypot(b.x-me.x,b.y-me.y)<18){me.hp-=12;b.life=0;hpEl.textContent=Math.max(0,me.hp);if(me.hp<=0)run=false}}}
+enemies=enemies.filter(e=>!e.dead);while(enemies.length<5)spawnE();
+for(let e of enemies){let dx=me.x-e.x,dy=me.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*e.spd;e.y+=dy/d*e.spd;e.cd--;if(e.cd<=0&&d<350){bullets.push({x:e.x,y:e.y,vx:dx/d*5.5,vy:dy/d*5.5,friendly:false,life:70});e.cd=55+Math.random()*40}}}
+function drawEgg(px,py,col,ang){x.save();x.translate(px,py);x.fillStyle=col;x.beginPath();x.ellipse(0,0,16,20,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(5,-4,5,0,7);x.fill();x.fillStyle='#333';x.beginPath();x.arc(7,-4,2.5,0,7);x.fill();x.strokeStyle='#888';x.lineWidth=4;x.beginPath();x.moveTo(0,5);x.lineTo(Math.cos(ang)*28,5+Math.sin(ang)*28);x.stroke();x.restore()}
+function draw(){x.fillStyle='#3a3530';x.fillRect(0,0,c.width,c.height);x.fillStyle='#4a4540';[[100,100,150,30],[650,120,30,150],[300,400,200,30],[700,380,100,30]].forEach(r=>x.fillRect(...r));
+for(let e of enemies){let a=Math.atan2(me.y-e.y,me.x-e.x);drawEgg(e.x,e.y,e.col,a)}
+let a=Math.atan2(mouse.y-me.y,mouse.x-me.x);drawEgg(me.x,me.y,'#ffcc00',a);
+x.fillStyle='#fff';bullets.forEach(b=>{x.beginPath();x.arc(b.x,b.y,4,0,7);x.fill()});
+if(!run){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Scrambled! Kills: '+kills,c.width/2,c.height/2)}}
+c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*(c.width/r.width);mouse.y=(e.clientY-r.top)*(c.height/r.height)});
+c.addEventListener('mousedown',()=>down=true);addEventListener('mouseup',()=>down=false);
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+btn.onclick=init;init();loop()})();
+</script></body></html>

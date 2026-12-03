@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Ragdoll Hit</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#2d1b1b;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:linear-gradient(#5d4037,#2d1b1b)}</style></head><body><div id="wrap"><div class="hud"><span id="hp1">You: 100</span> &nbsp;|&nbsp; <span id="hp2">CPU: 100</span></div><canvas id="c" width="800" height="450"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">Click/drag to punch toward the enemy. Hit hard!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),hp1=document.getElementById('hp1'),hp2=document.getElementById('hp2'),btn=document.getElementById('btn');
+let p1,p2,run=true,drag=null;
+function init(){p1={x:200,y:300,vx:0,vy:0,hp:100};p2={x:580,y:300,vx:0,vy:0,hp:100,ai:0};run=true;upd()}
+function upd(){hp1.textContent='You: '+Math.max(0,p1.hp);hp2.textContent='CPU: '+Math.max(0,p2.hp)}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){[p1,p2].forEach(p=>{p.vy+=0.6;p.x+=p.vx;p.y+=p.vy;p.vx*=0.95;if(p.y>300){p.y=300;p.vy*=-0.3}p.x=Math.max(40,Math.min(760,p.x))});
+p2.ai++;if(p2.ai%50===0){let dx=p1.x-p2.x,dy=p1.y-p2.y-30;let d=Math.hypot(dx,dy)||1;p1.vx+=dx/d*6;p1.vy+=dy/d*6-2;p1.hp-=8;upd()}
+if(p1.hp<=0||p2.hp<=0)run=false}
+function draw(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#4e342e';x.fillRect(0,350,c.width,100);
+drawR(p1,'#ffd166');drawR(p2,'#ff5a1f');
+if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText(p1.hp>0?'You Win!':'CPU Wins!',c.width/2,c.height/2)}}
+function drawR(p,col){x.fillStyle=col;x.beginPath();x.arc(p.x,p.y-40,15,0,7);x.fill();x.strokeStyle=col;x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(p.x,p.y-25);x.lineTo(p.x,p.y+10);x.stroke();x.beginPath();x.moveTo(p.x,p.y-15);x.lineTo(p.x-20,p.y);x.stroke();x.beginPath();x.moveTo(p.x,p.y-15);x.lineTo(p.x+20,p.y);x.stroke();x.beginPath();x.moveTo(p.x,p.y+10);x.lineTo(p.x-12,p.y+40);x.stroke();x.beginPath();x.moveTo(p.x,p.y+10);x.lineTo(p.x+12,p.y+40);x.stroke()}
+function pos(e){const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(c.width/r.width),y:(t.clientY-r.top)*(c.height/r.height)}}
+c.addEventListener('mousedown',e=>drag=pos(e));c.addEventListener('mouseup',e=>{if(!drag)return;let p=pos(e);let dx=p.x-drag.x,dy=p.y-drag.y;let d=Math.hypot(dx,dy)||1;let pow=Math.min(d,120)/8;let a=Math.atan2(dy,dx);p2.vx+=Math.cos(a)*pow;p2.vy+=Math.sin(a)*pow-2;p2.hp-=Math.floor(pow*1.5);upd();drag=null});
+c.addEventListener('touchstart',e=>{drag=pos(e);e.preventDefault()},{passive:false});c.addEventListener('touchend',e=>{if(!drag)return;let p=drag;drag=null});
+btn.onclick=init;init();loop()})();
+</script></body></html>

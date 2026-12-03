@@ -1,3 +1,16 @@
 {
-  "id":"stick-war","title":"Stick War","category":"Strategy","description":"Build an army and lead it to victory against rival stick nations.","tags":["strategy","army","stick"],"difficulty":"Medium","controls":"Use the mouse to command units and attack.","year":2009,"players":"Solo","colorA":"#a78bfa","colorB":"#4b5563","featured":false,"local":"","embedUrl":"https://www.crazygames.com/game/stick-war"
+  "id": "stick-war",
+  "title": "Stick War",
+  "category": "Strategy",
+  "description": "Command your stick nation, mine gold, train an army, and topple enemy statues in this fast-paced strategy brawler.",
+  "tags": ["strategy", "army", "battle"],
+  "difficulty": "Medium",
+  "controls": "Click buttons to train units and cast spells",
+  "year": 2009,
+  "players": "Solo",
+  "colorA": "#ff5722",
+  "colorB": "#ffc107",
+  "featured": false,
+  "local": "stick-war",
+  "embedUrl": ""
 }

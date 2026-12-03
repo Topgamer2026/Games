@@ -1,2 +1,28 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Tetris</title>
+<style>*{box-sizing:border-box;margin:0}body{min-height:100vh;display:grid;place-items:center;background:#10121a;color:#eef2ff;font-family:system-ui,sans-serif} .wrap{display:flex;gap:20px;align-items:flex-start;padding:16px;flex-wrap:wrap;justify-content:center}
+canvas{background:#0b0e16;border:2px solid #2a3148;border-radius:8px} .side{display:flex;flex-direction:column;gap:10px;min-width:140px} .box{background:#171c2b;border:1px solid #2a3148;border-radius:10px;padding:10px} .l{font-size:12px;color:#9aa3bf;text-transform:uppercase} .v{font-size:24px;font-weight:800} button{padding:10px 16px;border:0;border-radius:10px;background:#7cf7d4;color:#0b0e16;font-weight:800;cursor:pointer} .hint{color:#9aa3bf;font-size:12px;line-height:1.5}
+</style></head><body><div class="wrap"><canvas id="c" width="300" height="600"></canvas><div class="side"><div class="box"><div class="l">Score</div><div class="v" id="score">0</div></div><div class="box"><div class="l">Lines</div><div class="v" id="lines">0</div></div><div class="box"><div class="l">Level</div><div class="v" id="level">1</div></div><button id="btn">Start / Restart</button><div class="hint">Arrows: move/rotate<br>Down: soft drop<br>Space: hard drop</div></div></div>
+<script>
+(()=>{const c=document.getElementById('c'),ctx=c.getContext('2d'),COLS=10,ROWS=20,S=30;const colors=[null,'#00e5ff','#ffe066','#b388ff','#ff6b6b','#7cf77c','#ff9f43','#4d8dff'];
+const shapes=[[],[[1,1,1,1]],[[2,2],[2,2]],[[0,3,0],[3,3,3]],[[4,0,0],[4,4,4]],[[0,5,5],[5,5,0]],[[6,6,0],[0,6,6]],[[0,0,7],[7,7,7]]];
+let board,piece,score,lines,level,dropInt,running=false;
+function newBoard(){return Array.from({length:ROWS},()=>Array(COLS).fill(0))}
+function spawn(){const id=1+Math.floor(Math.random()*7);const m=shapes[id].map(r=>r.slice());piece={m,x:Math.floor(COLS/2)-Math.ceil(m[0].length/2),y:0};if(collide(piece.m,piece.x,piece.y)){running=false;clearInterval(dropInt);draw();overlay('Game Over');}}
+function collide(m,ox,oy){for(let y=0;y<m.length;y++)for(let x=0;x<m[y].length;x++)if(m[y][x]){const nx=ox+x,ny=oy+y;if(nx<0||nx>=COLS||ny>=ROWS)return true;if(ny>=0&&board[ny][nx])return true}return false}
+function merge(){piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&piece.y+y>=0)board[piece.y+y][piece.x+x]=v}))}
+function rotate(m){return m[0].map((_,i)=>m.map(r=>r[i]).reverse())}
+function clearLines(){let cleared=0;for(let y=ROWS-1;y>=0;y--){if(board[y].every(v=>v)){board.splice(y,1);board.unshift(Array(COLS).fill(0));cleared++;y++}}if(cleared){lines+=cleared;score+=[0,100,300,500,800][cleared]*level;level=1+Math.floor(lines/10);updateHud();resetDrop()}}
+function updateHud(){document.getElementById('score').textContent=score;document.getElementById('lines').textContent=lines;document.getElementById('level').textContent=level}
+function resetDrop(){clearInterval(dropInt);dropInt=setInterval(()=>tick(),Math.max(100,700-(level-1)*60))}
+function tick(){if(!running)return;if(!collide(piece.m,piece.x,piece.y+1))piece.y++;else{merge();clearLines();spawn()}draw()}
+function hardDrop(){if(!running)return;while(!collide(piece.m,piece.x,piece.y+1))piece.y++;tick()}
+function drawCell(x,y,v){ctx.fillStyle=colors[v];ctx.fillRect(x*S+1,y*S+1,S-2,S-2);ctx.fillStyle='rgba(255,255,255,.15)';ctx.fillRect(x*S+1,y*S+1,S-2,4)}
+function draw(){ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='rgba(255,255,255,.04)';for(let x=0;x<=COLS;x++){ctx.beginPath();ctx.moveTo(x*S,0);ctx.lineTo(x*S,c.height);ctx.stroke()}for(let y=0;y<=ROWS;y++){ctx.beginPath();ctx.moveTo(0,y*S);ctx.lineTo(c.width,y*S);ctx.stroke()}
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(board[y][x])drawCell(x,y,board[y][x]);
+if(piece)piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v)drawCell(piece.x+x,piece.y+y,v)}))}
+function overlay(text){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#fff';ctx.font='bold 34px system-ui';ctx.textAlign='center';ctx.fillText(text,c.width/2,c.height/2)}
+function start(){board=newBoard();score=0;lines=0;level=1;updateHud();running=true;spawn();resetDrop();draw()}
+addEventListener('keydown',e=>{if(!running)return; if(e.key==='ArrowLeft'&&!collide(piece.m,piece.x-1,piece.y))piece.x--; else if(e.key==='ArrowRight'&&!collide(piece.m,piece.x+1,piece.y))piece.x++; else if(e.key==='ArrowDown')tick(); else if(e.key==='ArrowUp'){const r=rotate(piece.m);if(!collide(r,piece.x,piece.y))piece.m=r;} else if(e.code==='Space'){e.preventDefault();hardDrop()} else return; if(e.key.startsWith('Arrow'))e.preventDefault(); draw()});
+document.getElementById('btn').addEventListener('click',start);board=newBoard();draw();overlay('Press Start')})();
+</script></body></html>

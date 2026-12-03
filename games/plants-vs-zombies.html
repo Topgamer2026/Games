@@ -1,2 +1,30 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Plants vs. Zombies</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#2a4a1a;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#5a8a3a}</style></head><body><div id="wrap"><div class="hud">Sun: <span id="sun">100</span> &nbsp; Wave: <span id="w">1</span></div><canvas id="c" width="900" height="500"></canvas><div class="ctrl"><button id="pea">Peashooter (50)</button> <button id="sunf">Sunflower (50)</button> <button id="start">Start Wave</button><div class="hint">Select a plant, click a grid cell to place it. Defend against zombies!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sunEl=document.getElementById('sun'),wEl=document.getElementById('w');
+const ROWS=5,COLS=9,CW=90,CH=80,OX=50,OY=50;let grid,plants,zombies,peas,suns,sun=100,wave=0,sel='pea',running=false;
+function init(){grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));plants=[];zombies=[];peas=[];suns=[];sun=100;wave=0;running=false;sunEl.textContent=100;wEl.textContent=0}
+function startWave(){wave++;wEl.textContent=wave;running=true;let n=3+wave*2;for(let i=0;i<n;i++)zombies.push({r:Math.floor(Math.random()*ROWS),x:c.width+Math.random()*400+i*60,hp:3+Math.floor(wave/2),spd:0.3+wave*0.02})}
+function update(){if(Math.random()<0.02){suns.push({x:OX+Math.random()*COLS*CW,y:-20,vy:1,ty:OY+Math.random()*ROWS*CH,val:25})}
+suns.forEach(s=>{if(s.y<s.ty)s.y+=s.vy});suns=suns.filter(s=>s.y<c.height+20&&!s.got);
+for(let p of plants){if(p.type==='pea'){p.cd--;if(p.cd<=0&&zombies.some(z=>z.r===p.r&&z.x>p.x)){peas.push({x:p.x+30,y:p.y,spd:5,dmg:1});p.cd=70}}
+if(p.type==='sun'){p.cd--;if(p.cd<=0){sun+=25;sunEl.textContent=sun;p.cd=300}}}
+peas.forEach(p=>p.x+=p.spd);peas=peas.filter(p=>p.x<c.width+20&&!p.dead);
+for(let z of zombies){z.x-=z.spd;let col=Math.floor((z.x-OX)/CW);let p=col>=0&&col<COLS?grid[z.r][col]:null;
+if(p){p.hp-=0.02;if(p.hp<=0){grid[z.r][p.c]=null;plants=plants.filter(pp=>pp!==p)}}
+for(let pea of peas){if(!pea.dead&&Math.abs(pea.y-(OY+z.r*CH+40))<30&&Math.abs(pea.x-z.x)<20){z.hp-=pea.dmg;pea.dead=true}}}
+zombies=zombies.filter(z=>z.hp>0&&z.x>-40);if(zombies.some(z=>z.x<OX-20)){running=false;gameOver=true}
+if(running&&zombies.length===0)running=false}
+let gameOver=false;
+function draw(){x.fillStyle='#4a8a2a';x.fillRect(0,0,c.width,c.height);
+for(let r=0;r<ROWS;r++)for(let col=0;col<COLS;col++){x.fillStyle=(r+col)%2?'#5a9a3a':'#4f9030';x.fillRect(OX+col*CW,OY+r*CH,CW,CH)}
+for(let p of plants){let px=OX+p.c*CW+CW/2,py=OY+p.r*CH+CH/2;x.fillStyle=p.type==='pea'?'#66bb6a':'#ffd54f';x.beginPath();x.arc(px,py,25,0,7);x.fill();x.fillStyle='#333';x.font='20px system-ui';x.textAlign='center';x.fillText(p.type==='pea'?'P':'S',px,py+7)}
+for(let z of zombies){x.fillStyle='#7cb342';x.fillRect(z.x-15,OY+z.r*CH+15,30,50);x.fillStyle='#558b2f';x.beginPath();x.arc(z.x,OY+z.r*CH+12,14,0,7);x.fill()}
+x.fillStyle='#7cf77c';peas.forEach(p=>{x.beginPath();x.arc(p.x,p.y,8,0,7);x.fill()});
+suns.forEach(s=>{if(s.got)return;x.fillStyle='#ffd700';x.beginPath();x.arc(s.x,s.y,15,0,7);x.fill()});
+if(gameOver){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Zombies ate your brains!',c.width/2,c.height/2)}}
+c.addEventListener('click',e=>{const r=c.getBoundingClientRect();let mx=(e.clientX-r.left)*(c.width/r.width),my=(e.clientY-r.top)*(c.height/r.height);
+for(let s of suns){if(!s.got&&Math.hypot(s.x-mx,s.y-my)<20){s.got=true;sun+=s.val;sunEl.textContent=sun;return}}
+let col=Math.floor((mx-OX)/CW),row=Math.floor((my-OY)/CH);if(row>=0&&row<ROWS&&col>=0&&col<COLS&&!grid[row][col]){
+let cost=50;if(sun>=cost){sun-=cost;sunEl.textContent=sun;let p={r:row,c:col,type:sel,cd:sel==='pea'?40:200,hp:5,x:OX+col*CW+CW/2,y:OY+row*CH+CH/2};grid[row][col]=p;plants.push(p)}}});
+document.getElementById('pea').onclick=()=>sel='pea';document.getElementById('sunf').onclick=()=>sel='sun';document.getElementById('start').onclick=()=>{if(!running&&!gameOver)startWave()};
+init();setInterval(()=>{if(!gameOver){update();draw()}},30)})();
+</script></body></html>

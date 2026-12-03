@@ -1,0 +1,16 @@
+{
+  "id": "elastic-man",
+  "title": "Elastic Man",
+  "category": "Arcade",
+  "description": "Stretch, squish, and fling a goofy elastic face for oddly satisfying, stress-relieving fun in this interactive arcade toy.",
+  "tags": ["physics", "interactive", "stress-relief"],
+  "difficulty": "Easy",
+  "controls": "Click and drag to stretch and release the face",
+  "year": 2017,
+  "players": "Solo",
+  "colorA": "#ff9f43",
+  "colorB": "#54a0ff",
+  "featured": false,
+  "local": "elastic-man",
+  "embedUrl": ""
+}

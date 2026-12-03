@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Golf Zero</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1a3a2a;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:linear-gradient(#87ceeb,#b8e6f0)}</style></head><body><div id="wrap"><div class="hud">Hole <span id="h">1</span> &nbsp; Strokes: <span id="s">0</span></div><canvas id="c" width="800" height="450"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">Drag from ball to aim and shoot. Get in the hole!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),hEl=document.getElementById('h'),sEl=document.getElementById('s'),btn=document.getElementById('btn');
+let ball,hole,obs,strokes,holeN,dragging=false,ds={x:0,y:0},won=false;
+const levels=[{bx:80,by:350,hx:700,hy:350,obs:[{x:350,y:320,w:20,h:80}]},{bx:80,by:350,hx:720,hy:200,obs:[{x:300,y:250,w:20,h:150},{x:500,y:150,w:20,h:150}]},{bx:80,by:200,hx:720,hy:350,obs:[{x:250,y:280,w:120,h:20},{x:450,y:180,w:120,h:20}]}];
+function load(n){holeN=n%levels.length;let L=levels[holeN];ball={x:L.bx,y:L.by,vx:0,vy:0,r:9};hole={x:L.hx,y:L.hy,r:14};obs=L.obs.map(o=>({...o}));strokes=0;won=false;hEl.textContent=holeN+1;sEl.textContent=0}
+function loop(){update();draw();requestAnimationFrame(loop)}
+function update(){ball.vy+=0.35;ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=0.985;ball.vy*=0.985;
+if(ball.y+ball.r>380){ball.y=380-ball.r;ball.vy*=-0.5;ball.vx*=0.9;if(Math.abs(ball.vy)<0.5)ball.vy=0}
+if(ball.x<ball.r){ball.x=ball.r;ball.vx*=-0.7}if(ball.x>c.width-ball.r){ball.x=c.width-ball.r;ball.vx*=-0.7}
+for(let o of obs){if(ball.x+ball.r>o.x&&ball.x-ball.r<o.x+o.w&&ball.y+ball.r>o.y&&ball.y-ball.r<o.y+o.h){
+let ol=Math.min(ball.x+ball.r-o.x,o.x+o.w-(ball.x-ball.r)),ot=Math.min(ball.y+ball.r-o.y,o.y+o.h-(ball.y-ball.r));
+if(ol<ot){ball.vx*=-0.7;ball.x+=ball.x<o.x+o.w/2?-ol:ol}else{ball.vy*=-0.7;ball.y+=ball.y<o.y+o.h/2?-ot:ot}}}
+if(Math.hypot(ball.x-hole.x,ball.y-hole.y)<hole.r&&Math.abs(ball.vx)<3&&Math.abs(ball.vy)<3){won=true;setTimeout(()=>load(holeN+1),800)}}
+function draw(){x.clearRect(0,0,c.width,c.height);let g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#87ceeb');g.addColorStop(0.6,'#b8e6f0');g.addColorStop(0.6,'#4caf50');g.addColorStop(1,'#2e7d32');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+x.fillStyle='#654321';for(let o of obs)x.fillRect(o.x,o.y,o.w,o.h);
+x.fillStyle='#222';x.beginPath();x.arc(hole.x,hole.y,hole.r,0,7);x.fill();x.fillStyle='#ff5252';x.fillRect(hole.x-1,hole.y-50,2,50);x.beginPath();x.moveTo(hole.x+1,hole.y-50);x.lineTo(hole.x+25,hole.y-40);x.lineTo(hole.x+1,hole.y-30);x.fill();
+x.fillStyle='#fff';x.beginPath();x.arc(ball.x,ball.y,ball.r,0,7);x.fill();x.strokeStyle='#ccc';x.stroke();
+if(dragging){x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=2;x.beginPath();x.moveTo(ball.x,ball.y);x.lineTo(ball.x+(ds.x-ball.x),ball.y+(ds.y-ball.y));x.stroke()}
+if(won){x.fillStyle='#fff';x.font='bold 28px system-ui';x.textAlign='center';x.fillText('Hole in!',c.width/2,60)}}
+function getPos(e){const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(c.width/r.width),y:(t.clientY-r.top)*(c.height/r.height)}}
+c.addEventListener('mousedown',e=>{let p=getPos(e);if(Math.hypot(p.x-ball.x,p.y-ball.y)<40){dragging=true;ds=p}});
+c.addEventListener('mousemove',e=>{if(dragging)ds=getPos(e)});
+addEventListener('mouseup',e=>{if(!dragging)return;dragging=false;let p=getPos(e);let dx=ball.x-p.x,dy=ball.y-p.y;let pow=Math.min(Math.hypot(dx,dy),120)/10;let a=Math.atan2(dy,dx);if(Math.hypot(ball.vx,ball.vy)<0.5){ball.vx=Math.cos(a)*pow;ball.vy=Math.sin(a)*pow;strokes++;sEl.textContent=strokes}});
+c.addEventListener('touchstart',e=>{let p=getPos(e);if(Math.hypot(p.x-ball.x,p.y-ball.y)<50){dragging=true;ds=p}e.preventDefault()},{passive:false});
+c.addEventListener('touchmove',e=>{if(dragging)ds=getPos(e);e.preventDefault()},{passive:false});
+c.addEventListener('touchend',e=>{if(!dragging)return;dragging=false;let dx=ball.x-ds.x,dy=ball.y-ds.y;let pow=Math.min(Math.hypot(dx,dy),120)/10;let a=Math.atan2(dy,dx);if(Math.hypot(ball.vx,ball.vy)<0.5){ball.vx=Math.cos(a)*pow;ball.vy=Math.sin(a)*pow;strokes++;sEl.textContent=strokes}});
+btn.onclick=()=>load(0);load(0);loop()})();
+</script></body></html>

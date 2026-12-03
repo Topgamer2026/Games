@@ -1,2 +1,62 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Chess</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1b1b2f;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}
+.hud{font-weight:700;font-size:18px}#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,560px);aspect-ratio:1;border:4px solid #3a3a5c;border-radius:8px;overflow:hidden}
+.sq{display:grid;place-items:center;font-size:clamp(24px,5vw,44px);cursor:pointer;user-select:none}.light{background:#f0d9b5}.dark{background:#b58863}
+.sel{box-shadow:inset 0 0 0 4px #ffd54f}.hint2{position:relative}.hint2::after{content:'';position:absolute;width:28%;aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.2)}
+.cap{box-shadow:inset 0 0 0 4px rgba(255,80,80,.7)}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer}
+</style></head><body><div id="wrap"><div class="hud" id="hud">Chess - White's turn</div><div id="board"></div><div><button id="btn">New Game</button></div><div style="color:#bbb;font-size:13px">Click a piece then a target square. Basic rules (no castling/en passant).</div></div><script>(()=>{const bEl=document.getElementById('board'),hud=document.getElementById('hud');
+const W='♙♖♘♗♕♔',B='♟♜♞♝♛♚';
+let board,turn,sel,moves;
+function init(){board=[
+['♜','♞','♝','♛','♚','♝','♞','♜'],
+['♟','♟','♟','♟','♟','♟','♟','♟'],
+[null,null,null,null,null,null,null,null],
+[null,null,null,null,null,null,null,null],
+[null,null,null,null,null,null,null,null],
+[null,null,null,null,null,null,null,null],
+['♙','♙','♙','♙','♙','♙','♙','♙'],
+['♖','♘','♗','♕','♔','♗','♘','♖']
+];turn='w';sel=null;moves=[];render()}
+function isW(p){return p&&W.includes(p)}function isB(p){return p&&B.includes(p)}
+function mine(p){return turn==='w'?isW(p):isB(p)}function opp(p){return turn==='w'?isB(p):isW(p)}
+function inB(r,c){return r>=0&&r<8&&c>=0&&c<8}
+function genMoves(r,c){const p=board[r][c];if(!p)return[];let res=[];const add=(nr,nc)=>{if(!inB(nr,nc))return false;let t=board[nr][nc];if(mine(t))return false;res.push({r:nr,c:nc,cap:!!t});return !t};
+const slide=(dirs)=>{for(let [dr,dc] of dirs){let nr=r+dr,nc=c+dc;while(inB(nr,nc)){let t=board[nr][nc];if(mine(t))break;res.push({r:nr,c:nc,cap:!!t});if(t)break;nr+=dr;nc+=dc}}};
+if(p==='♙'){if(inB(r-1,c)&&!board[r-1][c]){res.push({r:r-1,c,cap:false});if(r===6&&!board[r-2][c])res.push({r:r-2,c,cap:false})}for(let dc of[-1,1]){let nr=r-1,nc=c+dc;if(inB(nr,nc)&&isB(board[nr][nc]))res.push({r:nr,c:nc,cap:true})}}
+else if(p==='♟'){if(inB(r+1,c)&&!board[r+1][c]){res.push({r:r+1,c,cap:false});if(r===1&&!board[r+2][c])res.push({r:r+2,c,cap:false})}for(let dc of[-1,1]){let nr=r+1,nc=c+dc;if(inB(nr,nc)&&isW(board[nr][nc]))res.push({r:nr,c:nc,cap:true})}}
+else if(p==='♘'||p==='♞'){[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]].forEach(([dr,dc])=>add(r+dr,c+dc))}
+else if(p==='♗'||p==='♝'){slide([[1,1],[1,-1],[-1,1],[-1,-1]])}
+else if(p==='♖'||p==='♜'){slide([[1,0],[-1,0],[0,1],[0,-1]])}
+else if(p==='♕'||p==='♛'){slide([[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]])}
+else if(p==='♔'||p==='♚'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)add(r+dr,c+dc)}
+return res.filter(m=>!leavesKing(r,c,m.r,m.c))}
+function findKing(color){const k=color==='w'?'♔':'♚';for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(board[r][c]===k)return{r,c};return null}
+function attacked(r,c,by){for(let i=0;i<8;i++)for(let j=0;j<8;j++){let p=board[i][j];if(!p)continue;if(by==='w'&&!isW(p))continue;if(by==='b'&&!isB(p))continue;
+if(pseudo(i,j,p).some(m=>m.r===r&&m.c===c))return true}return false}
+function pseudo(r,c,p){let res=[];const inb=(nr,nc)=>nr>=0&&nr<8&&nc>=0&&nc<8;
+const slide=(dirs)=>{for(let [dr,dc] of dirs){let nr=r+dr,nc=c+dc;while(inb(nr,nc)){res.push({r:nr,c:nc});if(board[nr][nc])break;nr+=dr;nc+=dc}}};
+if(p==='♙'){for(let dc of[-1,1]){let nr=r-1,nc=c+dc;if(inb(nr,nc))res.push({r:nr,c:nc})}}
+else if(p==='♟'){for(let dc of[-1,1]){let nr=r+1,nc=c+dc;if(inb(nr,nc))res.push({r:nr,c:nc})}}
+else if(p==='♘'||p==='♞'){[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]].forEach(([dr,dc])=>{let nr=r+dr,nc=c+dc;if(inb(nr,nc))res.push({r:nr,c:nc})})}
+else if(p==='♗'||p==='♝')slide([[1,1],[1,-1],[-1,1],[-1,-1]])
+else if(p==='♖'||p==='♜')slide([[1,0],[-1,0],[0,1],[0,-1]])
+else if(p==='♕'||p==='♛')slide([[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]])
+else if(p==='♔'||p==='♚'){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc&&inb(r+dr,c+dc))res.push({r:r+dr,c:c+dc})}
+return res}
+function leavesKing(fr,fc,tr,tc){const save=board[tr][tc];board[tr][tc]=board[fr][fc];board[fr][fc]=null;let k=findKing(turn);let bad=k&&attacked(k.r,k.c,turn==='w'?'b':'w');board[fr][fc]=board[tr][tc];board[tr][tc]=save;return bad}
+function anyMoves(color){for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=board[r][c];if(!p)continue;if(color==='w'&&!isW(p))continue;if(color==='b'&&!isB(p))continue;const old=turn;turn=color;let m=genMoves(r,c);turn=old;if(m.length)return true}return false}
+function render(){bEl.innerHTML='';let k=findKing(turn),inCheck=k&&attacked(k.r,k.c,turn==='w'?'b':'w');
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=document.createElement('div');sq.className='sq '+(((r+c)%2)?'dark':'light');
+if(sel&&sel.r===r&&sel.c===c)sq.classList.add('sel');let mv=moves.find(m=>m.r===r&&m.c===c);if(mv)sq.classList.add(mv.cap?'cap':'hint2');
+sq.textContent=board[r][c]||'';sq.onclick=()=>click(r,c);bEl.appendChild(sq)}
+let over=!anyMoves(turn);hud.textContent=over?(inCheck?(turn==='w'?'Checkmate - Black wins!':'Checkmate - White wins!'):'Stalemate!'):(turn==='w'?'Chess - White\'s turn':'Chess - Black\'s turn')+(inCheck?' (Check)':'')}
+function click(r,c){let mv=moves.find(m=>m.r===r&&m.c===c);
+if(mv){let p=board[sel.r][sel.c];board[mv.r][mv.c]=p;board[sel.r][sel.c]=null;if(p==='♙'&&mv.r===0)board[mv.r][mv.c]='♕';if(p==='♟'&&mv.r===7)board[mv.r][mv.c]='♛';
+sel=null;moves=[];turn=turn==='w'?'b':'w';render();if(turn==='b'&&!gameOver())setTimeout(ai,300);return}
+let p=board[r][c];if(p&&mine(p)){sel={r,c};moves=genMoves(r,c);render()}else{sel=null;moves=[];render()}}
+function gameOver(){let k=findKing(turn),inCheck=k&&attacked(k.r,k.c,turn==='w'?'b':'w');return !anyMoves(turn)}
+function ai(){let all=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=board[r][c];if(!isB(p))continue;for(let m of genMoves(r,c)){let score=(m.cap?10:0)+Math.random();if(p==='♟')score+=0.1;all.push({fr:r,fc:c,...m,score})}}if(!all.length){render();return}
+all.sort((a,b)=>b.score-a.score);let m=all[0];let p=board[m.fr][m.fc];board[m.r][m.c]=p;board[m.fr][m.fc]=null;if(p==='♟'&&m.r===7)board[m.r][m.c]='♛';turn='w';render()}
+document.getElementById('btn').onclick=init;init()})();
+</script></body></html>

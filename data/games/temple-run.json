@@ -1,3 +1,16 @@
 {
-  "id":"temple-run","title":"Temple Run","category":"Runner","description":"Sprint through ancient ruins and escape with your treasure.","tags":["runner","temple","adventure"],"difficulty":"Medium","controls":"Swipe or use arrow keys to turn, jump, and slide.","year":2011,"players":"Solo","colorA":"#eab308","colorB":"#78350f","featured":true,"local":"","embedUrl":"https://poki.com/en/g/temple-run-2"
+  "id": "temple-run",
+  "title": "Temple Run",
+  "category": "Runner",
+  "description": "Outrun a pack of hungry monkeys as you dash through ancient temple ruins. Swipe to dodge obstacles, grab coins, and chase your highest score!",
+  "tags": ["runner", "endless", "dodging"],
+  "difficulty": "Medium",
+  "controls": "Swipe left, right, up, or down to turn, jump, and slide",
+  "year": 2011,
+  "players": "Solo",
+  "colorA": "#ffb300",
+  "colorB": "#ff3d00",
+  "featured": false,
+  "local": "temple-run",
+  "embedUrl": ""
 }

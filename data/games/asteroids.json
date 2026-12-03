@@ -1,3 +1,16 @@
 {
-  "id":"asteroids","title":"Asteroids","category":"Arcade","description":"Pilot a ship through an asteroid field and survive the space debris.","tags":["space","classic","shooter"],"difficulty":"Medium","controls":"Use arrow keys or WASD to steer and shoot.","year":1979,"players":"Solo","colorA":"#64748b","colorB":"#111827","featured":false,"local":"","embedUrl":"https://www.crazygames.com/game/asteroids"
+  "id": "asteroids",
+  "title": "Asteroids",
+  "category": "Arcade",
+  "description": "Blast asteroids, dodge debris, and survive the endless void in this classic arcade shooter. Spin, thrust, and shoot your way to a high score!",
+  "tags": ["arcade", "shooter", "space"],
+  "difficulty": "Medium",
+  "controls": "Arrows or WASD to rotate and thrust, Space to fire",
+  "year": 1979,
+  "players": "Solo",
+  "colorA": "#00ffcc",
+  "colorB": "#ff3366",
+  "featured": false,
+  "local": "asteroids",
+  "embedUrl": ""
 }

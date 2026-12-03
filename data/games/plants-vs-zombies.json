@@ -1,3 +1,16 @@
 {
-  "id":"plants-vs-zombies","title":"Plants vs Zombies","category":"Strategy","description":"Defend your lawn with an army of plants before zombies reach the house.","tags":["tower-defense","zombies","strategy"],"difficulty":"Hard","controls":"Place plants with the mouse and react to incoming zombies.","year":2009,"players":"Solo","colorA":"#22c55e","colorB":"#78350f","featured":true,"local":"","embedUrl":"https://www.crazygames.com/t/plants-vs-zombies"
+  "id": "plants-vs-zombies",
+  "title": "Plants vs. Zombies",
+  "category": "Strategy",
+  "description": "Defend your home from waves of hungry zombies by planting strategic flora in this beloved tower defense classic.",
+  "tags": ["strategy", "tower-defense", "zombies"],
+  "difficulty": "Medium",
+  "controls": "Click to select plants and place them on your lawn to defend",
+  "year": 2009,
+  "players": "Solo",
+  "colorA": "#00e676",
+  "colorB": "#ff3d00",
+  "featured": false,
+  "local": "plants-vs-zombies",
+  "embedUrl": ""
 }

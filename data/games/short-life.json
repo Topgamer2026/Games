@@ -1,0 +1,16 @@
+{
+  "id": "short-life",
+  "title": "Short Life",
+  "category": "Physics",
+  "description": "Guide a hapless hero through deadly obstacle courses, dodging traps and hazards to survive each brutal physics-based level.",
+  "tags": ["ragdoll", "traps", "obstacle"],
+  "difficulty": "Medium",
+  "controls": "Arrow keys or WASD to move, crouch, and jump",
+  "year": 2018,
+  "players": "Solo",
+  "colorA": "#ff4b2b",
+  "colorB": "#ffcc00",
+  "featured": false,
+  "local": "short-life",
+  "embedUrl": ""
+}

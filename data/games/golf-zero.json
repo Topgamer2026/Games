@@ -1,0 +1,16 @@
+{
+  "id": "golf-zero",
+  "title": "Golf Zero",
+  "category": "Sports",
+  "description": "Aim, launch, and sink the ball in gravity-defying golf levels packed with tricky obstacles and precise shots.",
+  "tags": ["golf", "physics", "precision"],
+  "difficulty": "Medium",
+  "controls": "Drag to aim and release to shoot the ball",
+  "year": 2024,
+  "players": "Solo",
+  "colorA": "#34d399",
+  "colorB": "#0f766e",
+  "featured": false,
+  "local": "golf-zero",
+  "embedUrl": ""
+}

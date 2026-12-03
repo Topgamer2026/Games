@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Elastic Man</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1a1a2e;color:#fff;font-family:system-ui,-apple-system,sans-serif}
+#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px}
+canvas{border-radius:16px;max-width:95vw;max-height:75vh;touch-action:none;cursor:grab}
+.hint{color:rgba(255,255,255,.65);font-size:13px}
+</style></head><body><div id="wrap"><canvas id="c" width="500" height="500"></canvas><div class="hint">Drag and stretch the face - let go to snap back!</div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d');let pts=[],cols=25,rows=25,w=c.width/cols,h=c.height/rows,drag=null,off={x:0,y:0};
+for(let r=0;r<=rows;r++)for(let cc=0;cc<=cols;cc++){pts.push({x:cc*w,y:r*h,ox:cc*w,oy:r*h,vx:0,vy:0})}
+function P(r,cc){return pts[r*(cols+1)+cc]}
+function drawFace(){x.clearRect(0,0,c.width,c.height);let g=x.createRadialGradient(250,230,50,250,250,260);g.addColorStop(0,'#ffd4a8');g.addColorStop(1,'#ff9f43');x.fillStyle=g;
+x.beginPath();x.moveTo(P(0,0).x,P(0,0).y);for(let cc=1;cc<=cols;cc++)x.lineTo(P(0,cc).x,P(0,cc).y);for(let r=1;r<=rows;r++)x.lineTo(P(r,cols).x,P(r,cols).y);for(let cc=cols-1;cc>=0;cc--)x.lineTo(P(rows,cc).x,P(rows,cc).y);for(let r=rows-1;r>=1;r--)x.lineTo(P(r,0).x,P(r,0).y);x.closePath();x.fill();
+// eyes
+drawEye(P(8,8),P(8,17));drawMouth()}
+function lerp(a,b,t){return a+(b-a)*t}
+function mapPt(rx,ry){let c0=Math.floor(rx/cols*cols),r0=Math.floor(ry/rows*rows);c0=Math.max(0,Math.min(cols,c0));r0=Math.max(0,Math.min(rows,r0));return P(r0,c0)}
+function drawEye(p1,p2){for(let p of[p1,p2]){x.fillStyle='#fff';x.beginPath();x.ellipse(p.x,p.y,28,22,0,0,7);x.fill();x.fillStyle='#333';x.beginPath();x.arc(p.x,p.y+2,12,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(p.x-4,p.y-2,4,0,7);x.fill()}}
+function drawMouth(){let p=P(16,12);x.strokeStyle='#a0522d';x.lineWidth=5;x.lineCap='round';x.beginPath();x.arc(p.x,p.y,40,0.15*Math.PI,0.85*Math.PI);x.stroke()}
+function update(){for(let p of pts){if(p===drag)continue;let dx=p.ox-p.x,dy=p.oy-p.y;p.vx+=dx*0.08;p.vy+=dy*0.08;p.vx*=0.82;p.vy*=0.82;p.x+=p.vx;p.y+=p.vy}}
+function loop(){update();drawFace();requestAnimationFrame(loop)}
+function getP(e){const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(c.width/r.width),y:(t.clientY-r.top)*(c.height/r.height)}}
+function nearest(p){let b=null,bd=1e9;for(let pt of pts){let d=Math.hypot(pt.x-p.x,pt.y-p.y);if(d<bd){bd=d;b=pt}}return b}
+c.addEventListener('mousedown',e=>{let p=getP(e);drag=nearest(p);off={x:drag.x-p.x,y:drag.y-p.y}});
+c.addEventListener('mousemove',e=>{if(drag){let p=getP(e);drag.x=p.x+off.x;drag.y=p.y+off.y;drag.vx=drag.vy=0}});
+addEventListener('mouseup',()=>drag=null);
+c.addEventListener('touchstart',e=>{let p=getP(e);drag=nearest(p);off={x:drag.x-p.x,y:drag.y-p.y};e.preventDefault()},{passive:false});
+c.addEventListener('touchmove',e=>{if(drag){let p=getP(e);drag.x=p.x+off.x;drag.y=p.y+off.y;drag.vx=drag.vy=0}e.preventDefault()},{passive:false});
+c.addEventListener('touchend',()=>drag=null);
+loop()})();
+</script></body></html>

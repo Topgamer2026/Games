@@ -1,2 +1,75 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Breakout</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;display:grid;place-items:center;background:#07181a;font-family:system-ui,sans-serif;color:#fff}#wrap{display:flex;flex-direction:column;align-items:center;gap:10px}canvas{background:#0b2327;border:2px solid #1b5a60;border-radius:8px;max-width:95vw;max-height:78vh;touch-action:none} .hud{font-weight:700;font-size:15px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center} .hud span{color:#00ffcc} button{padding:10px 20px;border:0;border-radius:8px;background:#00ffcc;color:#042225;font-weight:800;cursor:pointer} button:hover{filter:brightness(1.05)} .hint{color:#8cb7bc;font-size:13px}</style></head>
+<body><div id="wrap"><div class="hud"><div>Score: <span id="s">0</span></div><div>Lives: <span id="l">3</span></div><div>Level: <span id="lv">1</span></div><div>Best: <span id="b">0</span></div></div><canvas id="c" width="640" height="480"></canvas><div><button id="btn">Start / Restart</button></div><div class="hint">Move mouse or use Arrow keys / A,D to control the paddle</div></div>
+<script>
+(()=>{const c=document.getElementById('c'),ctx=c.getContext('2d'),sEl=document.getElementById('s'),lEl=document.getElementById('l'),lvEl=document.getElementById('lv'),bEl=document.getElementById('b'),btn=document.getElementById('btn');
+const W=c.width,H=c.height;let score=0,lives=3,level=1,best=+localStorage.getItem('breakout_best')||0,running=false,anim=0,ball,paddle,bricks,keys={},launched=false,particles=[];
+bEl.textContent=best;
+const cols=10,rowsBase=5,bw=56,bh=20,bPad=6,bOffX=22,bOffY=55;
+function makeBricks(){bricks=[];const rows=Math.min(rowsBase+level-1,8);const colors=['#ff3b30','#ff6b35','#ffb347','#00ffcc','#4dd0ff','#7c8cff','#c77dff','#ff7eb3'];
+for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){const hp=r<2&&level>1?2:1;bricks.push({x:bOffX+col*(bw+bPad),y:bOffY+r*(bh+bPad),w:bw,h:bh,hp,max:hp,color:colors[r%colors.length],alive:true});}}
+function resetBall(){paddle={w:96,h:14,x:W/2-48,y:H-32,speed:7};const spd=4.2+level*0.35;const ang=(-Math.PI/2)+(Math.random()*0.8-0.4);ball={x:W/2,y:paddle.y-10,r:8,dx:Math.cos(ang)*spd,dy:Math.sin(ang)*spd,speed:spd};launched=false;}
+function reset(full){if(full){score=0;level=1;lives=3;}sEl.textContent=score;lEl.textContent=lives;lvEl.textContent=level;particles=[];makeBricks();resetBall();running=true;cancelAnimationFrame(anim);loop();}
+function spawnParticles(x,y,color){for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,sp=Math.random()*2.5+0.5;particles.push({x,y,dx:Math.cos(a)*sp,dy:Math.sin(a)*sp,life:30+Math.random()*20,color});}}
+function update(){
+  if(keys.ArrowLeft||keys.a)paddle.x-=paddle.speed;
+  if(keys.ArrowRight||keys.d)paddle.x+=paddle.speed;
+  paddle.x=Math.max(0,Math.min(W-paddle.w,paddle.x));
+  if(!launched){ball.x=paddle.x+paddle.w/2;ball.y=paddle.y-ball.r-1;return;}
+  ball.x+=ball.dx;ball.y+=ball.dy;
+  if(ball.x-ball.r<0){ball.x=ball.r;ball.dx*=-1}
+  if(ball.x+ball.r>W){ball.x=W-ball.r;ball.dx*=-1}
+  if(ball.y-ball.r<0){ball.y=ball.r;ball.dy*=-1}
+  if(ball.y-ball.r>H){lives--;lEl.textContent=lives;if(lives<=0){gameOver(false);return;}resetBall();return;}
+  // paddle
+  if(ball.dy>0&&ball.y+ball.r>=paddle.y&&ball.y-ball.r<=paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){
+    let hit=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);hit=Math.max(-1,Math.min(1,hit));
+    const angle=hit*(Math.PI*0.38)-Math.PI/2;const spd=Math.min(ball.speed+0.05,9);
+    ball.speed=spd;ball.dx=Math.cos(angle)*spd;ball.dy=Math.sin(angle)*spd;ball.y=paddle.y-ball.r-1;
+  }
+  // bricks
+  for(const b of bricks){if(!b.alive)continue;
+    if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){
+      b.hp--;spawnParticles(ball.x,ball.y,b.color);
+      if(b.hp<=0){b.alive=false;score+=10*level;sEl.textContent=score;}
+      // determine bounce side
+      const ox=(Math.min(ball.x+ball.r,b.x+b.w)-Math.max(ball.x-ball.r,b.x));
+      const oy=(Math.min(ball.y+ball.r,b.y+b.h)-Math.max(ball.y-ball.r,b.y));
+      if(ox<oy)ball.dx*=-1; else ball.dy*=-1;
+      break;
+    }
+  }
+  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.dx;p.y+=p.dy;p.dy+=0.03;p.life--;if(p.life<=0)particles.splice(i,1);}
+  if(bricks.every(b=>!b.alive)){level++;lvEl.textContent=level;if(level>6){gameOver(true);return;}makeBricks();resetBall();}
+}
+function draw(over,msg,sub){
+  ctx.clearRect(0,0,W,H);
+  // subtle grid
+  ctx.strokeStyle='rgba(255,255,255,.03)';
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // bricks
+  for(const b of bricks){if(!b.alive)continue;ctx.fillStyle=b.color;ctx.globalAlpha=b.hp<b.max?0.55:1;roundRect(b.x,b.y,b.w,b.h,4);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='rgba(255,255,255,.15)';ctx.stroke();}
+  // paddle
+  const g=ctx.createLinearGradient(paddle.x,0,paddle.x+paddle.w,0);g.addColorStop(0,'#00ffcc');g.addColorStop(1,'#00a896');ctx.fillStyle=g;roundRect(paddle.x,paddle.y,paddle.w,paddle.h,7);ctx.fill();
+  // ball
+  ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fillStyle='#fff';ctx.shadowColor='#00ffcc';ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;
+  // particles
+  for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/50);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,3,3);}ctx.globalAlpha=1;
+  if(!launched&&!over){ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='16px system-ui';ctx.textAlign='center';ctx.fillText('Click or press Space to launch',W/2,H/2+40);}
+  if(over){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 38px system-ui';ctx.fillText(msg,W/2,H/2-10);ctx.font='18px system-ui';ctx.fillStyle='#bfecef';ctx.fillText(sub,W/2,H/2+28);}
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function gameOver(win){running=false;cancelAnimationFrame(anim);if(score>best){best=score;localStorage.setItem('breakout_best',best);bEl.textContent=best;}draw(true,win?'You Win!':'Game Over',win?`Final score: ${score}`:`Score: ${score} — Press Start to retry`);}
+function loop(){if(!running)return;update();if(running){draw(false);anim=requestAnimationFrame(loop);}}
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='ArrowLeft'||k==='ArrowRight'||k==='a'||k==='d'){keys[k]=true;e.preventDefault();}if(k===' '||k==='Spacebar'){if(running&&!launched){launched=true;e.preventDefault();}else if(!running){e.preventDefault();reset(true);}}});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(k in keys)keys[k]=false;});
+c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();const mx=(e.clientX-r.left)*(W/r.width);paddle.x=Math.max(0,Math.min(W-paddle.w,mx-paddle.w/2));});
+c.addEventListener('touchmove',e=>{const r=c.getBoundingClientRect();const mx=(e.touches[0].clientX-r.left)*(W/r.width);paddle.x=Math.max(0,Math.min(W-paddle.w,mx-paddle.w/2));e.preventDefault();},{passive:false});
+c.addEventListener('click',()=>{if(running&&!launched)launched=true;});
+c.addEventListener('touchstart',()=>{if(running&&!launched)launched=true;},{passive:true});
+btn.addEventListener('click',()=>reset(true));
+makeBricks();resetBall();draw(false);
+})();
+</script></body></html>

@@ -1,2 +1,29 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131f"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../game.css"><script src="../game-page.js" defer></script><title>Game — Playroom</title></head><body><main class="game-main" id="game"><p class="loading">Getting your game ready…</p></main></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Diep.io</title>
+<style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#e8eef5;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#dde5ef}</style></head><body><div id="wrap"><div class="hud">Level: <span id="lv">1</span> &nbsp; HP: <span id="hp">100</span> &nbsp; Score: <span id="sc">0</span></div><canvas id="c" width="900" height="600"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">WASD move, mouse aim, click/space shoot. Destroy shapes and enemies!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),lvEl=document.getElementById('lv'),hpEl=document.getElementById('hp'),scEl=document.getElementById('sc'),btn=document.getElementById('btn');
+let me,shapes,enemies,bullets,keys={},mouse={x:450,y:300},down=false,run=true,score=0;
+function init(){me={x:450,y:300,r:20,hp:100,maxHp:100,lv:1,xp:0};shapes=[];enemies=[];bullets=[];score=0;run=true;for(let i=0;i<30;i++)shapes.push(mkShape());for(let i=0;i<5;i++)enemies.push(mkEnemy())}
+function mkShape(){let t=['sq','tri','pent'][Math.floor(Math.random()*3)];let r=t==='sq'?14:t==='tri'?16:20;return{x:Math.random()*1600-350,y:Math.random()*1200-300,r,t,hp:r,maxHp:r,color:t==='sq'?'#ffe869':t==='tri'?'#fc7676':'#768dfc'}}
+function mkEnemy(){return{x:Math.random()*1600-350,y:Math.random()*1200-300,r:18,hp:40,maxHp:40,cd:0}}
+function loop(){if(run)update();draw();requestAnimationFrame(loop)}
+function update(){let sp=3;if(keys['w'])me.y-=sp;if(keys['s'])me.y+=sp;if(keys['a'])me.x-=sp;if(keys['d'])me.x+=sp;
+if((down||keys[' '])&&!me.cd){let a=Math.atan2(mouse.y-c.height/2,mouse.x-c.width/2);bullets.push({x:me.x+Math.cos(a)*25,y:me.y+Math.sin(a)*25,vx:Math.cos(a)*7,vy:Math.sin(a)*7,life:70,friendly:true});me.cd=12}if(me.cd)me.cd--;
+bullets.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.life--});bullets=bullets.filter(b=>b.life>0);
+for(let b of bullets){if(!b.friendly)continue;for(let s of shapes){if(s.dead)continue;if(Math.hypot(b.x-s.x,b.y-s.y)<s.r){s.hp-=15;b.life=0;if(s.hp<=0){s.dead=true;score+=s.maxHp;me.xp+=s.maxHp}}}for(let e of enemies){if(e.dead)continue;if(Math.hypot(b.x-e.x,b.y-e.y)<e.r){e.hp-=15;b.life=0;if(e.hp<=0){e.dead=true;score+=50;me.xp+=50}}}}
+for(let b of bullets){if(b.friendly)continue;if(Math.hypot(b.x-me.x,b.y-me.y)<me.r){me.hp-=10;b.life=0;if(me.hp<=0)run=false}}
+shapes=shapes.filter(s=>!s.dead);enemies=enemies.filter(e=>!e.dead);while(shapes.length<30)shapes.push(mkShape());while(enemies.length<5)enemies.push(mkEnemy());
+for(let e of enemies){let dx=me.x-e.x,dy=me.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*1.2;e.y+=dy/d*1.2;e.cd--;if(e.cd<=0&&d<300){bullets.push({x:e.x+dx/d*20,y:e.y+dy/d*20,vx:dx/d*4,vy:dy/d*4,life:80,friendly:false});e.cd=60}}
+let need=me.lv*100;if(me.xp>=need){me.xp-=need;me.lv++;me.maxHp+=20;me.hp=me.maxHp}
+lvEl.textContent=me.lv;hpEl.textContent=Math.max(0,me.hp);scEl.textContent=score}
+function draw(){x.fillStyle='#dde5ef';x.fillRect(0,0,c.width,c.height);x.save();x.translate(c.width/2-me.x,c.height/2-me.y);
+x.strokeStyle='#cdd';for(let gx=-1000;gx<2000;gx+=40){x.beginPath();x.moveTo(gx,-1000);x.lineTo(gx,2000);x.stroke()}for(let gy=-1000;gy<2000;gy+=40){x.beginPath();x.moveTo(-1000,gy);x.lineTo(2000,gy);x.stroke()}
+for(let s of shapes){x.fillStyle=s.color;x.strokeStyle='#555';x.lineWidth=2;if(s.t==='sq'){x.fillRect(s.x-s.r,s.y-s.r,s.r*2,s.r*2);x.strokeRect(s.x-s.r,s.y-s.r,s.r*2,s.r*2)}else{x.beginPath();let n=s.t==='tri'?3:5;for(let i=0;i<n;i++){let a=i/n*Math.PI*2-Math.PI/2;let px=s.x+Math.cos(a)*s.r,py=s.y+Math.sin(a)*s.r;i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.fill();x.stroke()}}
+for(let e of enemies){x.fillStyle='#fc7676';x.beginPath();x.arc(e.x,e.y,e.r,0,7);x.fill();x.strokeStyle='#555';x.stroke()}
+for(let b of bullets){x.fillStyle=b.friendly?'#00b2e1':'#f14e54';x.beginPath();x.arc(b.x,b.y,6,0,7);x.fill()}
+let a=Math.atan2(mouse.y-c.height/2,mouse.x-c.width/2);x.fillStyle='#999';x.save();x.translate(me.x,me.y);x.rotate(a);x.fillRect(0,-8,35,16);x.restore();
+x.fillStyle='#00b2e1';x.beginPath();x.arc(me.x,me.y,me.r,0,7);x.fill();x.strokeStyle='#555';x.lineWidth=3;x.stroke();
+x.restore();if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Destroyed! Score: '+score,c.width/2,c.height/2)}}
+c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*(c.width/r.width);mouse.y=(e.clientY-r.top)*(c.height/r.height)});
+c.addEventListener('mousedown',()=>down=true);addEventListener('mouseup',()=>down=false);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+btn.onclick=init;init();loop()})();
+</script></body></html>
