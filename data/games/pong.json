@@ -1,16 +1,3 @@
 {
-  "id": "pong",
-  "title": "Pong",
-  "category": "Arcade",
-  "description": "The classic table tennis duel: rally the ball past your opponent and score first!",
-  "tags": ["classic", "retro", "multiplayer"],
-  "difficulty": "Easy",
-  "controls": "Move paddle with mouse or arrow keys",
-  "year": 1972,
-  "players": "Two",
-  "colorA": "#00ffcc",
-  "colorB": "#ff3366",
-  "featured": false,
-  "local": "",
-  "embedUrl": ""
+  "id":"pong","title":"Pong","category":"Arcade","description":"Return the ball, outscore your rival, and defend the center.","tags":["classic","sports","arcade"],"difficulty":"Easy","controls":"Move your paddle with the mouse or arrow keys.","year":1972,"players":"Solo or multiplayer","colorA":"#f8fafc","colorB":"#334155","featured":true,"local":"","embedUrl":"https://www.crazygames.com/game/pong"
 }

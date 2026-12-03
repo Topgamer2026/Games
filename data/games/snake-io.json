@@ -1,16 +1,3 @@
 {
-  "id": "snake-io",
-  "title": "Snake.io",
-  "category": "Arcade",
-  "description": "Grow your snake, trap rivals, and dominate the arena in this fast-paced battle. Swerve, circle, and strike to become the longest snake alive!",
-  "tags": ["multiplayer", "strategy", "arcade"],
-  "difficulty": "Medium",
-  "controls": "Move mouse to steer; boost with click or Space",
-  "year": 2016,
-  "players": "Multiplayer",
-  "colorA": "#00ff9d",
-  "colorB": "#7a00ff",
-  "featured": false,
-  "local": "",
-  "embedUrl": ""
+  "id":"slither-io","title":"Slither.io","category":"Action","description":"Eat glowing orbs and grow longer than every rival snake.","tags":["multiplayer","io","snake"],"difficulty":"Medium","controls":"Move with the mouse; hold to boost.","year":2016,"players":"Multiplayer","colorA":"#22c55e","colorB":"#06b6d4","featured":true,"local":"","embedUrl":"https://slither.io/"
 }

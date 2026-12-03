@@ -1,16 +1,3 @@
 {
-  "id": "draw-climber",
-  "title": "Draw Climber",
-  "category": "Puzzle",
-  "description": "Draw legs on a block and watch it climb wild slopes. Sketch the perfect stride to outrun obstacles and reach the top of each level!",
-  "tags": ["drawing", "physics", "climbing"],
-  "difficulty": "Medium",
-  "controls": "Click and drag to draw legs for your block",
-  "year": 2018,
-  "players": "Solo",
-  "colorA": "#7c4dff",
-  "colorB": "#00e676",
-  "featured": false,
-  "local": "",
-  "embedUrl": ""
+  "id":"draw-climber","title":"Draw Climber","category":"Arcade","description":"Draw the perfect shape to help your character climb to the finish.","tags":["drawing","climb","casual"],"difficulty":"Easy","controls":"Draw with the mouse or touchscreen.","year":2020,"players":"Solo","colorA":"#34d399","colorB":"#f472b6","featured":false,"local":"","embedUrl":"https://poki.com/en/g/draw-climber"
 }

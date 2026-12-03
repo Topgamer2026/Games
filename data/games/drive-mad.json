@@ -1,16 +1,3 @@
 {
-  "id": "drive-mad",
-  "title": "Drive Mad",
-  "category": "Physics",
-  "description": "Balance your truck across rickety bridges and wild obstacles in this physics driving puzzle. Tilt carefully, keep your wheels grounded, and reach the finish!",
-  "tags": ["driving", "physics", "balance"],
-  "difficulty": "Medium",
-  "controls": "Arrow keys or A/D to tilt and drive; keep your balance",
-  "year": 2020,
-  "players": "Solo",
-  "colorA": "#ffb300",
-  "colorB": "#1e88e5",
-  "featured": true,
-  "local": "drive-mad",
-  "embedUrl": ""
+  "id":"drive-mad","title":"Drive Mad","category":"Racing","description":"Master a wild truck and solve tricky physics-based course challenges.","tags":["racing","driving","physics"],"difficulty":"Hard","controls":"Use the arrow keys or on-screen controls to drive.","year":2021,"players":"Solo","colorA":"#fb7185","colorB":"#f97316","featured":true,"local":"","embedUrl":"https://poki.com/en/g/drive-mad"
 }

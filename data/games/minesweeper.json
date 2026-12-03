@@ -1,16 +1,3 @@
 {
-  "id": "minesweeper",
-  "title": "Minesweeper",
-  "category": "Puzzle",
-  "description": "Clear the grid without detonating hidden mines. Use number clues to reveal every safe tile in this classic logic puzzle.",
-  "tags": ["logic", "strategy", "classic"],
-  "difficulty": "Medium",
-  "controls": "Left-click to reveal tiles, right-click to flag mines",
-  "year": 1989,
-  "players": "Solo",
-  "colorA": "#00ff9d",
-  "colorB": "#ff3b3b",
-  "featured": false,
-  "local": "",
-  "embedUrl": ""
+  "id":"minesweeper","title":"Minesweeper","category":"Puzzle","description":"Clear the board without triggering hidden mines.","tags":["logic","classic","puzzle"],"difficulty":"Medium","controls":"Left-click to reveal; right-click to place a flag.","year":1989,"players":"Solo","colorA":"#a7f3d0","colorB":"#60a5fa","featured":false,"local":"","embedUrl":"https://minesweeperonline.com/"
 }

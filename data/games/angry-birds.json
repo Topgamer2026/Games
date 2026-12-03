@@ -1,16 +1,3 @@
 {
-  "id": "angry-birds",
-  "title": "Angry Birds",
-  "category": "Puzzle",
-  "description": "Launch birds at structures to knock down the pigs. Aim carefully, use each bird's unique power, and clear every level in this classic physics puzzle.",
-  "tags": ["physics", "aiming", "classic"],
-  "difficulty": "Medium",
-  "controls": "Drag back to aim and release to launch your bird",
-  "year": 2009,
-  "players": "Solo",
-  "colorA": "#ff3b30",
-  "colorB": "#ffcc00",
-  "featured": false,
-  "local": "",
-  "embedUrl": ""
+  "id":"angry-birds","title":"Angry Birds","category":"Physics","description":"Launch a flock of determined birds to topple pirate-block forts.","tags":["physics","launch","puzzle"],"difficulty":"Medium","controls":"Pull back and release to launch.","year":2009,"players":"Solo","colorA":"#ef4444","colorB":"#7c3aed","featured":true,"local":"","embedUrl":"https://www.crazygames.com/game/angry-birds"
 }

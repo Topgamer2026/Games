@@ -1,16 +1,3 @@
 {
-  "id": "run-3",
-  "title": "Run 3",
-  "category": "Runner",
-  "description": "Sprint, flip, and defy gravity through endless glowing space tunnels in this addictive runner. Dodge gaps, switch walls, and chase your high score!",
-  "tags": ["runner", "gravity", "endless"],
-  "difficulty": "Medium",
-  "controls": "Arrow keys or A/D to run, Space to jump and flip gravity",
-  "year": 2013,
-  "players": "Solo",
-  "colorA": "#7c4dff",
-  "colorB": "#00ffc8",
-  "featured": false,
-  "local": "",
-  "embedUrl": ""
+  "id":"run-3","title":"Run 3","category":"Runner","description":"Leap through rotating space tunnels and keep running as the path changes.","tags":["runner","platform","space"],"difficulty":"Hard","controls":"Use arrow keys or WASD to run and jump.","year":2014,"players":"Solo","colorA":"#8b5cf6","colorB":"#06b6d4","featured":true,"local":"","embedUrl":"https://www.coolmathgames.com/0-run-3"
 }

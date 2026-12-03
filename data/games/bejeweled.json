@@ -1,16 +1,3 @@
 {
-  "id": "bejeweled",
-  "title": "Bejeweled",
-  "category": "Puzzle",
-  "description": "Match three dazzling gems in a race against the clock. Swap, strategize, and trigger explosive cascades to sharpen your mind and chase the highest score!",
-  "tags": ["match-3", "gems", "classic"],
-  "difficulty": "Easy",
-  "controls": "Click or tap two adjacent gems to swap them and match 3",
-  "year": 2001,
-  "players": "Solo",
-  "colorA": "#ffcc00",
-  "colorB": "#e6007e",
-  "featured": false,
-  "local": "",
-  "embedUrl": ""
+  "id":"bejeweled","title":"Bejeweled","category":"Puzzle","description":"Swap colorful gems to match three or more and set off brilliant combos.","tags":["match","gems","puzzle"],"difficulty":"Easy","controls":"Swap adjacent gems to make a match.","year":2001,"players":"Solo","colorA":"#ff7eb3","colorB":"#7afcff","featured":false,"local":"","embedUrl":"https://www.arkadium.com/games/jewel-shuffle/"
 }

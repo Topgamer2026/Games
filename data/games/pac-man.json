@@ -1,16 +1,3 @@
 {
-  "id": "pac-man",
-  "title": "Pac-Man",
-  "category": "Arcade",
-  "description": "Munch through a neon maze, dodge ghosts, and gobble power pellets to chase them down in this timeless arcade classic.",
-  "tags": ["maze", "classic", "chase"],
-  "difficulty": "Medium",
-  "controls": "Arrow keys or WASD to move through the maze",
-  "year": 1980,
-  "players": "Solo",
-  "colorA": "#ffe600",
-  "colorB": "#ff2e2e",
-  "featured": false,
-  "local": "",
-  "embedUrl": ""
+  "id":"pac-man","title":"Pac-Man","category":"Arcade","description":"Munch through a maze, dodge ghosts, and chase power pellets.","tags":["maze","classic","chase"],"difficulty":"Medium","controls":"Use arrow keys or WASD to move.","year":1980,"players":"Solo","colorA":"#ffe600","colorB":"#ff2e2e","featured":true,"local":"","embedUrl":"https://www.google.com/doodles/30th-anniversary-of-pac-man"
 }

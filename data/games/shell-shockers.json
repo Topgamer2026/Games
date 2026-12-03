@@ -1,16 +1,3 @@
 {
-  "id": "shell-shockers",
-  "title": "Shell Shockers",
-  "category": "Shooter",
-  "description": "Crack rival eggs in fast-paced, egg-based FPS combat. Aim, shoot, and dodge across arenas with a variety of weapons in this quirky shooter!",
-  "tags": ["fps", "multiplayer", "eggs"],
-  "difficulty": "Medium",
-  "controls": "WASD to move, mouse to aim and shoot, Shift to sprint",
-  "year": 2016,
-  "players": "Multiplayer",
-  "colorA": "#ffcc00",
-  "colorB": "#ff2e2e",
-  "featured": false,
-  "local": "",
-  "embedUrl": ""
+  "id":"shell-shockers","title":"Shell Shockers","category":"Action","description":"Enter a multiplayer egg-themed first-person arena.","tags":["shooter","fps","multiplayer"],"difficulty":"Hard","controls":"WASD to move, mouse to aim and shoot.","year":2017,"players":"Multiplayer","colorA":"#fbbf24","colorB":"#f97316","featured":true,"local":"","embedUrl":"https://shellshock.io/"
 }

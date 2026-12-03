@@ -1,16 +1,3 @@
 {
-  "id": "worms-zone",
-  "title": "Worms Zone",
-  "category": "Arcade",
-  "description": "Grow your worm, eat glowing prey, and outmaneuver rivals in a colorful arena. Dodge collisions and become the longest worm on the field!",
-  "tags": ["snake", "multiplayer", "casual"],
-  "difficulty": "Medium",
-  "controls": "Move with mouse or arrow keys to steer and eat",
-  "year": 2018,
-  "players": "Multiplayer",
-  "colorA": "#7cff3f",
-  "colorB": "#ff4fd8",
-  "featured": false,
-  "local": "",
-  "embedUrl": ""
+  "id":"worms-zone","title":"Worms Zone","category":"Action","description":"Eat, grow, and outmaneuver rivals in a colorful multiplayer arena.","tags":["snake","io","multiplayer"],"difficulty":"Medium","controls":"Move with the mouse and boost with a click.","year":2018,"players":"Multiplayer","colorA":"#84cc16","colorB":"#22d3ee","featured":false,"local":"","embedUrl":"https://wormszone.com/"
 }

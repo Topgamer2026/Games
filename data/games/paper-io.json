@@ -1,16 +1,3 @@
 {
-  "id": "paper-io",
-  "title": "Paper.io",
-  "category": "Arcade",
-  "description": "Claim territory by drawing loops and cut off rivals in this colorful io game. Expand your area and dominate the leaderboard!",
-  "tags": ["territory", "io", "multiplayer"],
-  "difficulty": "Medium",
-  "controls": "Use arrow keys or WASD to move and claim territory",
-  "year": 2016,
-  "players": "Multiplayer",
-  "colorA": "#7c4dff",
-  "colorB": "#00e676",
-  "featured": false,
-  "local": "",
-  "embedUrl": ""
+  "id":"paper-io","title":"Paper.io","category":"Strategy","description":"Claim territory and avoid crossing the trails of rival players.","tags":["territory","io","strategy"],"difficulty":"Medium","controls":"Move with the arrow keys or WASD.","year":2016,"players":"Multiplayer","colorA":"#60a5fa","colorB":"#c084fc","featured":true,"local":"","embedUrl":"https://paper-io.com/"
 }

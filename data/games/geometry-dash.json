@@ -1,16 +1,3 @@
 {
-  "id": "geometry-dash",
-  "title": "Geometry Dash",
-  "category": "Platformer",
-  "description": "Jump, fly, and flip through a pulsing world of neon obstacles in this rhythm-driven platformer. Time every move to the beat and survive the chaos!",
-  "tags": ["rhythm", "jumping", "challenge"],
-  "difficulty": "Hard",
-  "controls": "Click, tap, or press Space to jump and dodge obstacles",
-  "year": 2013,
-  "players": "Solo",
-  "colorA": "#00e5ff",
-  "colorB": "#ff2e88",
-  "featured": true,
-  "local": "geometry-rush",
-  "embedUrl": ""
+  "id":"geometry-dash","title":"Geometry Dash","category":"Rhythm","description":"Jump, fly, and flip through rhythmic obstacle courses.","tags":["rhythm","platform","challenge"],"difficulty":"Hard","controls":"Click or press Space to jump.","year":2013,"players":"Solo","colorA":"#38bdf8","colorB":"#a855f7","featured":true,"local":"","embedUrl":"https://www.crazygames.com/game/geometry-dash"
 }
