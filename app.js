@@ -94,7 +94,6 @@
       const doc = gameFrame.contentDocument;
       if (!doc) return;
       const canvas = doc.querySelector('canvas');
-      const src = canvas || gameFrame;
       const w = 320, h = 180;
       const out = document.createElement('canvas');
       out.width = w; out.height = h;
@@ -108,17 +107,36 @@
         const scale = Math.min(w / sw, h / sh);
         const dw = sw * scale, dh = sh * scale;
         ctx.drawImage(canvas, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      } else {
-        // fallback: try rendering iframe body - not reliable; skip
+        const url = out.toDataURL('image/jpeg', 0.65);
+        if (url && url.length > 1000) { savePreview(activeGame.id, url); refreshPreviews(activeGame.id); }
         return;
       }
-      const url = out.toDataURL('image/jpeg', 0.65);
-      if (url && url.length > 1000) {
-        savePreview(activeGame.id, url);
-        refreshPreviews(activeGame.id);
-      }
+      // DOM fallback: try foreignObject snapshot
+      const body = doc.body;
+      if (!body) return;
+      const vw = doc.documentElement.clientWidth || 800;
+      const vh = doc.documentElement.clientHeight || 450;
+      const clone = body.cloneNode(true);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="${vw}" height="${vh}" transform="scale(${Math.min(w/vw,h/vh)})">${new XMLSerializer().serializeToString(clone)}</foreignObject></svg>`;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          ctx.drawImage(img, 0, 0, w, h);
+          const url = out.toDataURL('image/jpeg', 0.65);
+          if (url && url.length > 1000) { savePreview(activeGame.id, url); refreshPreviews(activeGame.id); }
+        } catch { /* tainted */ }
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     } catch { /* cross-origin or tainted canvas - ignore */ }
   }
+
+  window.addEventListener('message', (e) => {
+    if (!activeGame || !e.data || e.data.type !== 'arcade-preview') return;
+    if (typeof e.data.dataUrl === 'string' && e.data.dataUrl.startsWith('data:image/')) {
+      savePreview(activeGame.id, e.data.dataUrl);
+      refreshPreviews(activeGame.id);
+    }
+  });
 
   function refreshPreviews(id) {
     const url = getPreview(id);

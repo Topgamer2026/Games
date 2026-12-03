@@ -23,4 +23,36 @@ function distToSeg(px,py,x1,y1,x2,y2){let A=px-x1,B=py-y1,C=x2-x1,D=y2-y1;let do
 c.addEventListener('mousedown',e=>{cutting=true;cutPath=[pos(e)]});c.addEventListener('mousemove',e=>{if(!cutting)return;let p=pos(e);cutPath.push(p);cutCheck(p);if(cutPath.length>20)cutPath.shift()});addEventListener('mouseup',()=>{cutting=false;cutPath=[]});
 c.addEventListener('touchstart',e=>{cutting=true;cutPath=[pos(e)];e.preventDefault()},{passive:false});c.addEventListener('touchmove',e=>{if(cutting){let p=pos(e);cutPath.push(p);cutCheck(p);if(cutPath.length>20)cutPath.shift()}e.preventDefault()},{passive:false});c.addEventListener('touchend',()=>{cutting=false;cutPath=[]});
 btn.onclick=init;init();loop()})();
-</script></body></html>
+</script>
+<script>
+(function(){
+  function send(){
+    try{
+      var doc=document;
+      if(doc.querySelector('canvas')) return; // parent captures canvas games
+      var w=320,h=180;
+      var vw=Math.max(doc.documentElement.clientWidth||0,320);
+      var vh=Math.max(doc.documentElement.clientHeight||0,180);
+      var clone=doc.body.cloneNode(true);
+      clone.querySelectorAll('script').forEach(function(s){s.remove()});
+      var xml=new XMLSerializer().serializeToString(clone);
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><foreignObject width="'+vw+'" height="'+vh+'" transform="scale('+Math.min(w/vw,h/vh)+')">'+xml+'</foreignObject></svg>';
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');
+          x.fillStyle='#111827';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+          var url=c.toDataURL('image/jpeg',0.65);
+          if(url&&url.length>1000) parent.postMessage({type:'arcade-preview',dataUrl:url},'*');
+        }catch(e){}
+      };
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }catch(e){}
+  }
+  setInterval(send,3000);
+  setTimeout(send,1000);
+  setTimeout(send,2000);
+})();
+</script>
+
+</body></html>

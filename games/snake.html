@@ -15,4 +15,36 @@ snake.forEach((p,i)=>{ctx.fillStyle=i===0?'#a8ff7a':'#59d459';ctx.fillRect(p.x*c
 if(over){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#fff';ctx.font='bold 36px system-ui';ctx.textAlign='center';ctx.fillText('Game Over',c.width/2,c.height/2);ctx.font='18px system-ui';ctx.fillText('Press Start to retry',c.width/2,c.height/2+34)}}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();const m={arrowup:{x:0,y:-1},w:{x:0,y:-1},arrowdown:{x:0,y:1},s:{x:0,y:1},arrowleft:{x:-1,y:0},a:{x:-1,y:0},arrowright:{x:1,y:0},d:{x:1,y:0}}[k];if(!m)return;e.preventDefault();if(m.x===-dir.x&&m.y===-dir.y)return;next=m;if(!running)reset()});
 btn.addEventListener('click',reset);draw()})();
-</script></body></html>
+</script>
+<script>
+(function(){
+  function send(){
+    try{
+      var doc=document;
+      if(doc.querySelector('canvas')) return; // parent captures canvas games
+      var w=320,h=180;
+      var vw=Math.max(doc.documentElement.clientWidth||0,320);
+      var vh=Math.max(doc.documentElement.clientHeight||0,180);
+      var clone=doc.body.cloneNode(true);
+      clone.querySelectorAll('script').forEach(function(s){s.remove()});
+      var xml=new XMLSerializer().serializeToString(clone);
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><foreignObject width="'+vw+'" height="'+vh+'" transform="scale('+Math.min(w/vw,h/vh)+')">'+xml+'</foreignObject></svg>';
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');
+          x.fillStyle='#111827';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+          var url=c.toDataURL('image/jpeg',0.65);
+          if(url&&url.length>1000) parent.postMessage({type:'arcade-preview',dataUrl:url},'*');
+        }catch(e){}
+      };
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }catch(e){}
+  }
+  setInterval(send,3000);
+  setTimeout(send,1000);
+  setTimeout(send,2000);
+})();
+</script>
+
+</body></html>

@@ -21,4 +21,36 @@ addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();hook(true
 c.addEventListener('mousedown',()=>hook(true));c.addEventListener('mouseup',()=>hook(false));
 c.addEventListener('touchstart',e=>{e.preventDefault();hook(true)},{passive:false});c.addEventListener('touchend',()=>hook(false));
 btn.onclick=init;init();run=false;loop()})();
-</script></body></html>
+</script>
+<script>
+(function(){
+  function send(){
+    try{
+      var doc=document;
+      if(doc.querySelector('canvas')) return; // parent captures canvas games
+      var w=320,h=180;
+      var vw=Math.max(doc.documentElement.clientWidth||0,320);
+      var vh=Math.max(doc.documentElement.clientHeight||0,180);
+      var clone=doc.body.cloneNode(true);
+      clone.querySelectorAll('script').forEach(function(s){s.remove()});
+      var xml=new XMLSerializer().serializeToString(clone);
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><foreignObject width="'+vw+'" height="'+vh+'" transform="scale('+Math.min(w/vw,h/vh)+')">'+xml+'</foreignObject></svg>';
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');
+          x.fillStyle='#111827';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+          var url=c.toDataURL('image/jpeg',0.65);
+          if(url&&url.length>1000) parent.postMessage({type:'arcade-preview',dataUrl:url},'*');
+        }catch(e){}
+      };
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }catch(e){}
+  }
+  setInterval(send,3000);
+  setTimeout(send,1000);
+  setTimeout(send,2000);
+})();
+</script>
+
+</body></html>

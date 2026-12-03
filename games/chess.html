@@ -59,4 +59,36 @@ function gameOver(){let k=findKing(turn),inCheck=k&&attacked(k.r,k.c,turn==='w'?
 function ai(){let all=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){let p=board[r][c];if(!isB(p))continue;for(let m of genMoves(r,c)){let score=(m.cap?10:0)+Math.random();if(p==='♟')score+=0.1;all.push({fr:r,fc:c,...m,score})}}if(!all.length){render();return}
 all.sort((a,b)=>b.score-a.score);let m=all[0];let p=board[m.fr][m.fc];board[m.r][m.c]=p;board[m.fr][m.fc]=null;if(p==='♟'&&m.r===7)board[m.r][m.c]='♛';turn='w';render()}
 document.getElementById('btn').onclick=init;init()})();
-</script></body></html>
+</script>
+<script>
+(function(){
+  function send(){
+    try{
+      var doc=document;
+      if(doc.querySelector('canvas')) return; // parent captures canvas games
+      var w=320,h=180;
+      var vw=Math.max(doc.documentElement.clientWidth||0,320);
+      var vh=Math.max(doc.documentElement.clientHeight||0,180);
+      var clone=doc.body.cloneNode(true);
+      clone.querySelectorAll('script').forEach(function(s){s.remove()});
+      var xml=new XMLSerializer().serializeToString(clone);
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><foreignObject width="'+vw+'" height="'+vh+'" transform="scale('+Math.min(w/vw,h/vh)+')">'+xml+'</foreignObject></svg>';
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');
+          x.fillStyle='#111827';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
+          var url=c.toDataURL('image/jpeg',0.65);
+          if(url&&url.length>1000) parent.postMessage({type:'arcade-preview',dataUrl:url},'*');
+        }catch(e){}
+      };
+      img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }catch(e){}
+  }
+  setInterval(send,3000);
+  setTimeout(send,1000);
+  setTimeout(send,2000);
+})();
+</script>
+
+</body></html>
