@@ -1,6 +1,6 @@
 # Playroom
 
-A cheerful, responsive arcade-style game library built for GitHub Pages. Browse all 48 game guides, search by title or tags, filter by category, and open a colorful, game-specific page.
+A cheerful, responsive arcade-style game library built for GitHub Pages. Browse all 47 game pages, search by title or tags, filter by category, and play locally implemented HTML5 mini-games right on this site.
 
 ## Run locally
 
@@ -12,6 +12,4 @@ python3 -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-## Publish
-
-The site is static and can be served by GitHub Pages from the repository root on the `main` branch. Game pages and their JSON metadata stay in the repository. Add a playable game URL to a game's `embedUrl` metadata to show it in the game's page; the current metadata contains descriptions and controls, but most entries do not include playable game files or embed URLs yet.
+Games are self-hosted HTML5/Canvas implementations with keyboard, mouse, and touch controls. They are original arcade-style interpretations, not the proprietary commercial releases.
