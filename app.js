@@ -4,6 +4,7 @@
   const GAMES = Array.isArray(window.GAMES) ? window.GAMES : [];
   const FAVORITES_KEY = 'arcadehub_favorites';
   const RECENT_KEY = 'arcadehub_recent';
+  const PREVIEWS_KEY = 'arcadehub_previews';
   const RECENT_LIMIT = 8;
 
   const $ = (s, ctx = document) => ctx.querySelector(s);
@@ -54,6 +55,8 @@
 
   const favorites = new Set(loadList(FAVORITES_KEY));
   let recent = loadList(RECENT_KEY);
+  let previews = loadPreviews();
+  let previewTimer = null;
 
   function loadList(key) {
     try {
@@ -64,6 +67,86 @@
   }
   function saveList(key, list) {
     try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* ignore */ }
+  }
+
+  function loadPreviews() {
+    try {
+      const raw = localStorage.getItem(PREVIEWS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch { return {}; }
+  }
+  function savePreview(id, dataUrl) {
+    if (!id || !dataUrl) return;
+    previews[id] = dataUrl;
+    try { localStorage.setItem(PREVIEWS_KEY, JSON.stringify(previews)); }
+    catch {
+      // storage full: drop oldest-ish by clearing and keeping current
+      previews = { [id]: dataUrl };
+      try { localStorage.setItem(PREVIEWS_KEY, JSON.stringify(previews)); } catch { /* ignore */ }
+    }
+  }
+  function getPreview(id) { return previews[id] || ''; }
+
+  function capturePreview() {
+    if (!activeGame || !isPlayable(activeGame)) return;
+    try {
+      const doc = gameFrame.contentDocument;
+      if (!doc) return;
+      const canvas = doc.querySelector('canvas');
+      const src = canvas || gameFrame;
+      const w = 320, h = 180;
+      const out = document.createElement('canvas');
+      out.width = w; out.height = h;
+      const ctx = out.getContext('2d');
+      if (!ctx) return;
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(0, 0, w, h);
+      if (canvas) {
+        const sw = canvas.width || canvas.clientWidth || w;
+        const sh = canvas.height || canvas.clientHeight || h;
+        const scale = Math.min(w / sw, h / sh);
+        const dw = sw * scale, dh = sh * scale;
+        ctx.drawImage(canvas, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      } else {
+        // fallback: try rendering iframe body - not reliable; skip
+        return;
+      }
+      const url = out.toDataURL('image/jpeg', 0.65);
+      if (url && url.length > 1000) {
+        savePreview(activeGame.id, url);
+        refreshPreviews(activeGame.id);
+      }
+    } catch { /* cross-origin or tainted canvas - ignore */ }
+  }
+
+  function refreshPreviews(id) {
+    const url = getPreview(id);
+    if (!url) return;
+    document.querySelectorAll(`[data-id="${CSS.escape(id)}"] .card-art-inner`).forEach(el => {
+      el.style.backgroundImage = `url("${url}")`;
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center';
+    });
+    document.querySelectorAll(`[data-id="${CSS.escape(id)}"] .card-initials, [data-id="${CSS.escape(id)}"] .card-art-grid`).forEach(el => {
+      el.style.opacity = '0';
+    });
+    document.querySelectorAll(`.feature-card[data-id="${CSS.escape(id)}"] .feature-art`).forEach(el => {
+      el.style.backgroundImage = `url("${url}")`;
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center';
+    });
+  }
+
+  function startPreviewCapture() {
+    stopPreviewCapture();
+    // capture a few times as the game renders
+    previewTimer = setInterval(capturePreview, 2000);
+    setTimeout(capturePreview, 800);
+    setTimeout(capturePreview, 1500);
+  }
+  function stopPreviewCapture() {
+    if (previewTimer) { clearInterval(previewTimer); previewTimer = null; }
   }
 
   function initials(title) {
@@ -136,12 +219,15 @@
   function gameCard(g, { showFavBtn = true } = {}) {
     const fav = favorites.has(g.id);
     const playable = isPlayable(g);
+    const prev = getPreview(g.id);
+    const art = prev ? `background-image:url("${prev}");background-size:cover;background-position:center;` : artStyle(g);
+    const overlayStyle = prev ? ' style="opacity:0"' : '';
     return `
       <article class="game-card" data-id="${esc(g.id)}" tabindex="0" role="button" aria-label="Open ${esc(g.title)}">
         <div class="card-art">
-          <div class="card-art-inner" style="${artStyle(g)}"></div>
-          <div class="card-art-grid"></div>
-          <div class="card-initials">${esc(initials(g.title))}</div>
+          <div class="card-art-inner" style="${art}"></div>
+          <div class="card-art-grid"${overlayStyle}></div>
+          <div class="card-initials"${overlayStyle}>${esc(initials(g.title))}</div>
           <div class="card-badges">
             <span class="badge">${esc(g.category || 'Game')}</span>
             ${playable ? '<span class="badge playable">Playable</span>' : ''}
@@ -165,17 +251,21 @@
 
   function renderFeatured() {
     const featured = GAMES.filter(g => g.featured).slice(0, 3);
-    heroFeatured.innerHTML = featured.map(g => `
+    heroFeatured.innerHTML = featured.map(g => {
+      const prev = getPreview(g.id);
+      const art = prev ? `background-image:url("${prev}");background-size:cover;background-position:center;` : artStyle(g);
+      const overlayStyle = prev ? ' style="opacity:0"' : '';
+      return `
       <article class="feature-card" data-id="${esc(g.id)}" tabindex="0" role="button" aria-label="Play ${esc(g.title)}">
-        <div class="feature-art" style="${artStyle(g)}"></div>
-        <div class="feature-grid"></div>
-        <div class="feature-icon">${esc(initials(g.title))}</div>
+        <div class="feature-art" style="${art}"></div>
+        <div class="feature-grid"${overlayStyle}></div>
+        <div class="feature-icon"${overlayStyle}>${esc(initials(g.title))}</div>
         <div class="feature-label">Featured</div>
         <h3>${esc(g.title)}</h3>
         <p>${esc(g.description || '')}</p>
         <span class="play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Play</span>
-      </article>
-    `).join('');
+      </article>`;
+    }).join('');
   }
 
   function renderCategories() {
@@ -268,6 +358,8 @@
   }
 
   function closeModal() {
+    capturePreview();
+    stopPreviewCapture();
     activeGame = null;
     gameFrame.removeAttribute('src');
     gameFrame.classList.remove('active');
@@ -292,6 +384,7 @@
     addRecent(g.id);
     if (isPlayable(g)) {
       const src = `games/${encodeURIComponent(g.local)}.html`;
+      gameFrame.onload = () => { startPreviewCapture(); };
       gameFrame.src = src;
       gameFrame.classList.add('active');
       playPlaceholder.hidden = true;
