@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Snake.io</title>
 <style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#0d1a12;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#0b1810}</style></head><body><div id="wrap"><div class="hud">Length: <span id="l">10</span></div><canvas id="c" width="900" height="600"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">Move mouse to steer, click/space to boost</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),lEl=document.getElementById('l'),btn=document.getElementById('btn');
-let me,foods,enemies,mouse={x:450,y:300},run=true,ang=0,boost=false;
+let me,foods,enemies,mouse={x:450,y:300},keys={},run=true,ang=0,boost=false;
 function init(){me={pts:Array.from({length:30},(_,i)=>({x:450-i*5,y:300})),r:8,color:'#00ff9d'};foods=[];enemies=[];run=true;ang=0;
 for(let i=0;i<300;i++)foods.push({x:Math.random()*2000-500,y:Math.random()*1400-400,r:4+Math.random()*3,color:`hsl(${Math.random()*360},80%,60%)`});
 for(let i=0;i<5;i++)spawnE()}
 function spawnE(){let sx=Math.random()*1600-350,sy=Math.random()*1200-300;enemies.push({pts:Array.from({length:25+Math.random()*30},(_,j)=>({x:sx-j*5,y:sy})),r:7,a:Math.random()*6.28,color:`hsl(${Math.random()*360},70%,55%)`})}
 function loop(){if(run)update();draw();requestAnimationFrame(loop)}
-function update(){let head=me.pts[0];let ta=Math.atan2(mouse.y-c.height/2,mouse.x-c.width/2);let df=ta-ang;while(df>Math.PI)df-=6.28;while(df<-Math.PI)df+=6.28;ang+=df*0.15;
+function update(){let head=me.pts[0];let kx=(keys['arrowright']||keys['d']?1:0)-(keys['arrowleft']||keys['a']?1:0),ky=(keys['arrowdown']||keys['s']?1:0)-(keys['arrowup']||keys['w']?1:0);let mx=mouse.x,my=mouse.y;if(kx||ky){mx=c.width/2+kx*200;my=c.height/2+ky*200;}let ta=Math.atan2(my-c.height/2,mx-c.width/2);let df=ta-ang;while(df>Math.PI)df-=6.28;while(df<-Math.PI)df+=6.28;ang+=df*0.15;
 let sp=boost&&me.pts.length>25?5:2.8;let nx=head.x+Math.cos(ang)*sp,ny=head.y+Math.sin(ang)*sp;me.pts.unshift({x:nx,y:ny});let target=30+Math.floor(me.pts.length/5);while(me.pts.length>target)me.pts.pop();
 if(boost&&me.pts.length>25&&Math.random()<0.3)me.pts.pop();
 for(let e of enemies){e.a+=(Math.random()-0.5)*0.3;let h=e.pts[0];e.pts.unshift({x:h.x+Math.cos(e.a)*2.4,y:h.y+Math.sin(e.a)*2.4});while(e.pts.length>40)e.pts.pop();
@@ -22,7 +22,7 @@ foods.forEach(f=>{x.fillStyle=f.color;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fil
 if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 36px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2)}}
 c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*(c.width/r.width);mouse.y=(e.clientY-r.top)*(c.height/r.height)});
 c.addEventListener('mousedown',()=>boost=true);addEventListener('mouseup',()=>boost=false);
-addEventListener('keydown',e=>{if(e.code==='Space'){boost=true;e.preventDefault()}});addEventListener('keyup',e=>{if(e.code==='Space')boost=false});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'){boost=true;e.preventDefault()}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')boost=false});
 btn.onclick=init;init();loop()})();
 </script>
 <script>

@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Worms Zone</title>
 <style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#1a1a2e;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#16162a}</style></head><body><div id="wrap"><div class="hud">Score: <span id="s">0</span></div><canvas id="c" width="900" height="600"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">Move mouse to steer, click/space to boost</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),sEl=document.getElementById('s'),btn=document.getElementById('btn');
-let me,food,bots,mouse={x:450,y:300},run=true,ang=0,boost=false,score=0;
+let me,food,bots,mouse={x:450,y:300},keys={},run=true,ang=0,boost=false,score=0;
 function init(){me={pts:Array.from({length:25},(_,i)=>({x:450-i*6,y:300})),r:9,color:'#7cff3f'};food=[];bots=[];run=true;ang=0;boost=false;score=0;
 for(let i=0;i<250;i++)food.push(spawnFood());for(let i=0;i<5;i++)bots.push(spawnBot());sEl.textContent=0}
 function spawnFood(){return{x:Math.random()*2000-500,y:Math.random()*1400-400,r:4+Math.random()*4,color:`hsl(${Math.random()*360},85%,60%)`}}
 function spawnBot(){let sx=Math.random()*1600-300,sy=Math.random()*1200-300;return{pts:Array.from({length:30},(_,j)=>({x:sx-j*6,y:sy})),r:8,a:Math.random()*6.28,color:`hsl(${Math.random()*360},70%,55%)`}}
 function loop(){if(run)update();draw();requestAnimationFrame(loop)}
-function update(){let h=me.pts[0];let ta=Math.atan2(mouse.y-c.height/2,mouse.x-c.width/2);let df=ta-ang;while(df>Math.PI)df-=6.28;while(df<-Math.PI)df+=6.28;ang+=df*0.12;
+function update(){let h=me.pts[0];let kx=(keys['arrowright']||keys['d']?1:0)-(keys['arrowleft']||keys['a']?1:0),ky=(keys['arrowdown']||keys['s']?1:0)-(keys['arrowup']||keys['w']?1:0);let mx=mouse.x,my=mouse.y;if(kx||ky){mx=c.width/2+kx*200;my=c.height/2+ky*200;}let ta=Math.atan2(my-c.height/2,mx-c.width/2);let df=ta-ang;while(df>Math.PI)df-=6.28;while(df<-Math.PI)df+=6.28;ang+=df*0.12;
 let sp=boost&&me.pts.length>20?4.5:2.6;me.pts.unshift({x:h.x+Math.cos(ang)*sp,y:h.y+Math.sin(ang)*sp});while(me.pts.length>30+score/5)me.pts.pop();if(boost&&me.pts.length>20&&Math.random()<0.4)me.pts.pop();
 for(let b of bots){b.a+=(Math.random()-0.5)*0.25;let bh=b.pts[0];b.pts.unshift({x:bh.x+Math.cos(b.a)*2.3,y:bh.y+Math.sin(b.a)*2.3});while(b.pts.length>35)b.pts.pop();
 for(let i=food.length-1;i>=0;i--){let f=food[i];if(Math.hypot(bh.x-f.x,bh.y-f.y)<12){food.splice(i,1);b.pts.push({...b.pts[b.pts.length-1]})}}}
@@ -20,7 +20,7 @@ food.forEach(f=>{x.fillStyle=f.color;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill
 if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 36px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2)}}
 c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*(c.width/r.width);mouse.y=(e.clientY-r.top)*(c.height/r.height)});
 c.addEventListener('mousedown',()=>boost=true);addEventListener('mouseup',()=>boost=false);
-addEventListener('keydown',e=>{if(e.code==='Space'){boost=true;e.preventDefault()}});addEventListener('keyup',e=>{if(e.code==='Space')boost=false});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'){boost=true;e.preventDefault()}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.code==='Space')boost=false});
 btn.onclick=init;init();loop()})();
 </script>
 <script>

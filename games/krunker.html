@@ -4,7 +4,7 @@ let me,enemies,bullets,keys={},mouse={x:450,y:275},down=false,run=true,kills=0;
 function init(){me={x:450,y:275,hp:100,cd:0};enemies=[];bullets=[];kills=0;run=true;for(let i=0;i<6;i++)spawnE();hpEl.textContent=100;kEl.textContent=0}
 function spawnE(){enemies.push({x:Math.random()*800+50,y:Math.random()*450+50,hp:30,cd:Math.random()*60,spd:1+Math.random()})}
 function loop(){if(run)update();draw();requestAnimationFrame(loop)}
-function update(){let sp=3;if(keys['w'])me.y-=sp;if(keys['s'])me.y+=sp;if(keys['a'])me.x-=sp;if(keys['d'])me.x+=sp;me.x=Math.max(20,Math.min(880,me.x));me.y=Math.max(20,Math.min(530,me.y));
+function update(){let sp=3;if(keys['w']||keys['arrowup'])me.y-=sp;if(keys['s']||keys['arrowdown'])me.y+=sp;if(keys['a']||keys['arrowleft'])me.x-=sp;if(keys['d']||keys['arrowright'])me.x+=sp;me.x=Math.max(20,Math.min(880,me.x));me.y=Math.max(20,Math.min(530,me.y));
 if(down&&me.cd<=0){let a=Math.atan2(mouse.y-me.y,mouse.x-me.x);bullets.push({x:me.x,y:me.y,vx:Math.cos(a)*10,vy:Math.sin(a)*10,friendly:true,life:60});me.cd=10}if(me.cd>0)me.cd--;
 bullets.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.life--});bullets=bullets.filter(b=>b.life>0&&b.x>-20&&b.x<920&&b.y>-20&&b.y<570);
 for(let b of bullets){if(b.friendly){for(let e of enemies){if(e.dead)continue;if(Math.hypot(b.x-e.x,b.y-e.y)<18){e.hp-=20;b.life=0;if(e.hp<=0){e.dead=true;kills++;kEl.textContent=kills}}}}else{if(Math.hypot(b.x-me.x,b.y-me.y)<15){me.hp-=10;b.life=0;hpEl.textContent=Math.max(0,me.hp);if(me.hp<=0)run=false}}}

@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Hole.io</title>
 <style>*{margin:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#2a2040;color:#fff;font-family:system-ui,-apple-system,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;padding:10px}canvas{background:#111;border:2px solid rgba(255,255,255,.15);border-radius:10px;max-width:96vw;max-height:72vh;touch-action:none}.hud{font-weight:700;font-size:18px;text-align:center}.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button{padding:10px 18px;border:0;border-radius:10px;background:#7cf7d4;color:#0b1220;font-weight:800;cursor:pointer;font-size:15px}button:active{transform:scale(.97)}.hint{color:rgba(255,255,255,.65);font-size:13px;text-align:center}canvas{background:#87ceeb}</style></head><body><div id="wrap"><div class="hud">Size: <span id="sz">20</span></div><canvas id="c" width="800" height="600"></canvas><div class="ctrl"><button id="btn">Restart</button><div class="hint">Move mouse/touch to swallow objects smaller than your hole!</div></div></div><script>(()=>{const c=document.getElementById('c'),x=c.getContext('2d'),szEl=document.getElementById('sz'),btn=document.getElementById('btn');
-let hole,objs,mouse={x:400,y:300},t=60,last=Date.now(),run=true;
+let hole,objs,mouse={x:400,y:300},keys={},t=60,last=Date.now(),run=true;
 function init(){hole={x:400,y:300,r:20};objs=[];t=60;last=Date.now();run=true;
 for(let i=0;i<80;i++)objs.push({x:Math.random()*760+20,y:Math.random()*560+20,w:10+Math.random()*30,h:10+Math.random()*30,color:`hsl(${Math.random()*360},50%,55%)`,gone:false});szEl.textContent=20}
 function loop(){let now=Date.now();if(run){let dt=(now-last)/1000;last=now;t-=dt;if(t<=0){t=0;run=false}update()}draw();requestAnimationFrame(loop)}
-function update(){hole.x+=(mouse.x-hole.x)*0.08;hole.y+=(mouse.y-hole.y)*0.08;
+function update(){let tx=mouse.x,ty=mouse.y;if(keys['arrowleft']||keys['a'])tx=hole.x-120;if(keys['arrowright']||keys['d'])tx=hole.x+120;if(keys['arrowup']||keys['w'])ty=hole.y-120;if(keys['arrowdown']||keys['s'])ty=hole.y+120;hole.x+=(tx-hole.x)*0.08;hole.y+=(ty-hole.y)*0.08;
 for(let o of objs){if(o.gone)continue;let cx=o.x+o.w/2,cy=o.y+o.h/2;if(Math.hypot(cx-hole.x,cy-hole.y)<hole.r&&Math.max(o.w,o.h)<hole.r*1.6){o.gone=true;hole.r+=0.8;szEl.textContent=Math.floor(hole.r)}}}
 function draw(){x.fillStyle='#6ab04c';x.fillRect(0,0,c.width,c.height);x.strokeStyle='rgba(255,255,255,.2)';
 for(let i=0;i<c.width;i+=80){x.beginPath();x.moveTo(i,0);x.lineTo(i,c.height);x.stroke()}for(let i=0;i<c.height;i+=80){x.beginPath();x.moveTo(0,i);x.lineTo(c.width,i);x.stroke()}
@@ -14,6 +14,7 @@ x.fillStyle='#fff';x.font='bold 20px system-ui';x.textAlign='left';x.fillText('T
 if(!run){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Time up! Size: '+Math.floor(hole.r),c.width/2,c.height/2)}}
 c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();mouse.x=(e.clientX-r.left)*(c.width/r.width);mouse.y=(e.clientY-r.top)*(c.height/r.height)});
 c.addEventListener('touchmove',e=>{const r=c.getBoundingClientRect();mouse.x=(e.touches[0].clientX-r.left)*(c.width/r.width);mouse.y=(e.touches[0].clientY-r.top)*(c.height/r.height);e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 btn.onclick=init;init();loop()})();
 </script>
 <script>

@@ -5,7 +5,7 @@ function init(){me={x:450,y:300,r:20,hp:100,maxHp:100,lv:1,xp:0};shapes=[];enemi
 function mkShape(){let t=['sq','tri','pent'][Math.floor(Math.random()*3)];let r=t==='sq'?14:t==='tri'?16:20;return{x:Math.random()*1600-350,y:Math.random()*1200-300,r,t,hp:r,maxHp:r,color:t==='sq'?'#ffe869':t==='tri'?'#fc7676':'#768dfc'}}
 function mkEnemy(){return{x:Math.random()*1600-350,y:Math.random()*1200-300,r:18,hp:40,maxHp:40,cd:0}}
 function loop(){if(run)update();draw();requestAnimationFrame(loop)}
-function update(){let sp=3;if(keys['w'])me.y-=sp;if(keys['s'])me.y+=sp;if(keys['a'])me.x-=sp;if(keys['d'])me.x+=sp;
+function update(){let sp=3;if(keys['w']||keys['arrowup'])me.y-=sp;if(keys['s']||keys['arrowdown'])me.y+=sp;if(keys['a']||keys['arrowleft'])me.x-=sp;if(keys['d']||keys['arrowright'])me.x+=sp;
 if((down||keys[' '])&&!me.cd){let a=Math.atan2(mouse.y-c.height/2,mouse.x-c.width/2);bullets.push({x:me.x+Math.cos(a)*25,y:me.y+Math.sin(a)*25,vx:Math.cos(a)*7,vy:Math.sin(a)*7,life:70,friendly:true});me.cd=12}if(me.cd)me.cd--;
 bullets.forEach(b=>{b.x+=b.vx;b.y+=b.vy;b.life--});bullets=bullets.filter(b=>b.life>0);
 for(let b of bullets){if(!b.friendly)continue;for(let s of shapes){if(s.dead)continue;if(Math.hypot(b.x-s.x,b.y-s.y)<s.r){s.hp-=15;b.life=0;if(s.hp<=0){s.dead=true;score+=s.maxHp;me.xp+=s.maxHp}}}for(let e of enemies){if(e.dead)continue;if(Math.hypot(b.x-e.x,b.y-e.y)<e.r){e.hp-=15;b.life=0;if(e.hp<=0){e.dead=true;score+=50;me.xp+=50}}}}

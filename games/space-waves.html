@@ -14,7 +14,7 @@ for(let o of obs){let ox=o.x-cam;x.fillStyle='#7c00ff';x.fillRect(ox,0,o.w,o.cy-
 x.fillStyle='#00ffcc';x.fillRect(ox,o.cy-o.gap/2-6,o.w,6);x.fillRect(ox,o.cy+o.gap/2,o.w,6)}
 x.fillStyle='#00ffcc';x.beginPath();x.moveTo(100, p.y);x.lineTo(70,p.y-10);x.lineTo(70,p.y+10);x.closePath();x.fill();
 if(!run){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Game Over',c.width/2,c.height/2);x.font='18px system-ui';x.fillText('Score: '+score,c.width/2,c.height/2+32)}}
-addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();hold=true}});addEventListener('keyup',e=>{if(e.code==='Space')hold=false});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();hold=true}});addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')hold=false});
 c.addEventListener('mousedown',()=>hold=true);addEventListener('mouseup',()=>hold=false);
 c.addEventListener('touchstart',e=>{e.preventDefault();hold=true},{passive:false});c.addEventListener('touchend',()=>hold=false);
 btn.onclick=init;init();run=false;loop()})();
