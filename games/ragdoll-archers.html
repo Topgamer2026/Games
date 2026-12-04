@@ -5,7 +5,7 @@
 <title>Ragdoll Archers</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;background:#10131f;font-family:system-ui,sans-serif;color:#fff}
-  canvas{display:block;width:100%;height:100%}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
   .hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;font-weight:700;font-size:14px;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
   .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,12,20,.55);backdrop-filter:blur(2px);gap:12px;text-align:center;padding:24px}
   .overlay h1{font-size:clamp(28px,5vw,48px);color:#a3ff12;text-transform:uppercase}
@@ -19,7 +19,7 @@
 <div class="hud"><div id="left">You: 100 HP</div><div id="right">Enemy: 100 HP</div></div>
 <div class="overlay" id="overlay">
   <h1>Ragdoll Archers</h1>
-  <p>Drag from your archer to aim and release to shoot. Hit the enemy before they hit you. Headshots deal extra damage.</p>
+  <p>Drag farther to draw and aim the bow with more power. Release to shoot. Hit the enemy before they hit you. Headshots deal extra damage.</p>
   <button id="startBtn">Play</button>
 </div>
 <script>
@@ -35,50 +35,11 @@
 
   function svgImg(svg){ const i=new Image(); i.src='data:image/svg+xml;utf8,'+encodeURIComponent(svg); return i; }
   const imgPlayer = svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
-    <ellipse cx="60" cy="132" rx="26" ry="6" fill="rgba(0,0,0,.25)"/>
-    <path d="M44 92 L36 128" stroke="#cfd6ea" stroke-width="8" stroke-linecap="round"/>
-    <path d="M76 92 L84 128" stroke="#cfd6ea" stroke-width="8" stroke-linecap="round"/>
-    <rect x="40" y="54" width="40" height="44" rx="12" fill="#7cf7d4"/>
-    <rect x="46" y="60" width="28" height="10" rx="5" fill="#b9fff0" opacity=".7"/>
-    <circle cx="60" cy="36" r="18" fill="#f2d2b6"/>
-    <path d="M42 34 Q60 14 78 34 Q74 26 60 24 Q46 26 42 34Z" fill="#5b3a29"/>
-    <circle cx="54" cy="38" r="2.5" fill="#222"/><circle cx="66" cy="38" r="2.5" fill="#222"/>
-    <path d="M54 46 Q60 50 66 46" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <path d="M60 64 L88 72" stroke="#f2d2b6" stroke-width="7" stroke-linecap="round"/>
-    <path d="M88 44 Q108 72 88 100" stroke="#d6a15b" stroke-width="5" fill="none"/>
-    <path d="M88 44 L88 100" stroke="#eee" stroke-width="1.5" opacity=".8"/>
-  </svg>`);
+    <ellipse cx="60" cy="132" rx="26" ry="6" fill="rgba(0,0,0,.25)"/><path d="M44 92 L36 128" stroke="#cfd6ea" stroke-width="8" stroke-linecap="round"/><path d="M76 92 L84 128" stroke="#cfd6ea" stroke-width="8" stroke-linecap="round"/><rect x="40" y="54" width="40" height="44" rx="12" fill="#7cf7d4"/><rect x="46" y="60" width="28" height="10" rx="5" fill="#b9fff0" opacity=".7"/><circle cx="60" cy="36" r="18" fill="#f2d2b6"/><path d="M42 34 Q60 14 78 34 Q74 26 60 24 Q46 26 42 34Z" fill="#5b3a29"/><circle cx="54" cy="38" r="2.5" fill="#222"/><circle cx="66" cy="38" r="2.5" fill="#222"/><path d="M54 46 Q60 50 66 46" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M60 64 L88 72" stroke="#f2d2b6" stroke-width="7" stroke-linecap="round"/><path d="M88 44 Q108 72 88 100" stroke="#d6a15b" stroke-width="5" fill="none"/><path d="M88 44 L88 100" stroke="#eee" stroke-width="1.5" opacity=".8"/></svg>`);
   const imgEnemy = svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
-    <ellipse cx="60" cy="132" rx="26" ry="6" fill="rgba(0,0,0,.25)"/>
-    <path d="M44 92 L36 128" stroke="#cfd6ea" stroke-width="8" stroke-linecap="round"/>
-    <path d="M76 92 L84 128" stroke="#cfd6ea" stroke-width="8" stroke-linecap="round"/>
-    <rect x="40" y="54" width="40" height="44" rx="12" fill="#ff6b9d"/>
-    <rect x="46" y="60" width="28" height="10" rx="5" fill="#ffd0e0" opacity=".7"/>
-    <circle cx="60" cy="36" r="18" fill="#f2d2b6"/>
-    <path d="M42 34 Q60 14 78 34 Q74 26 60 24 Q46 26 42 34Z" fill="#3b2a22"/>
-    <circle cx="54" cy="38" r="2.5" fill="#222"/><circle cx="66" cy="38" r="2.5" fill="#222"/>
-    <path d="M54 47 Q60 43 66 47" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <path d="M60 64 L32 72" stroke="#f2d2b6" stroke-width="7" stroke-linecap="round"/>
-    <path d="M32 44 Q12 72 32 100" stroke="#d6a15b" stroke-width="5" fill="none"/>
-    <path d="M32 44 L32 100" stroke="#eee" stroke-width="1.5" opacity=".8"/>
-  </svg>`);
-  const imgArrow = svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 12">
-    <rect x="2" y="5" width="48" height="2" rx="1" fill="#e6edf7"/>
-    <polygon points="50,1 62,6 50,11 53,6" fill="#a3ff12"/>
-    <path d="M2 6 L10 2 M2 6 L10 10 M6 6 L14 2 M6 6 L14 10" stroke="#ff6b6b" stroke-width="1.5" stroke-linecap="round"/>
-  </svg>`);
-  const imgBg = svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#141a2e"/><stop offset="100%" stop-color="#2a1f3d"/></linearGradient>
-      <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#26324d"/><stop offset="100%" stop-color="#1b2233"/></linearGradient>
-    </defs>
-    <rect width="1200" height="700" fill="url(#sky)"/>
-    <circle cx="980" cy="120" r="46" fill="rgba(255,255,230,.9)"/>
-    <circle cx="996" cy="108" r="40" fill="#1a2036"/>
-    <path d="M0 470 Q150 390 300 450 T600 430 T900 460 T1200 420 L1200 700 L0 700Z" fill="url(#hill)"/>
-    <rect x="0" y="560" width="1200" height="140" fill="#1b2233"/>
-    <rect x="0" y="558" width="1200" height="6" fill="#a3ff12" opacity=".9"/>
-  </svg>`);
+    <ellipse cx="60" cy="132" rx="26" ry="6" fill="rgba(0,0,0,.25)"/><path d="M44 92 L36 128" stroke="#cfd6ea" stroke-width="8" stroke-linecap="round"/><path d="M76 92 L84 128" stroke="#cfd6ea" stroke-width="8" stroke-linecap="round"/><rect x="40" y="54" width="40" height="44" rx="12" fill="#ff6b9d"/><rect x="46" y="60" width="28" height="10" rx="5" fill="#ffd0e0" opacity=".7"/><circle cx="60" cy="36" r="18" fill="#f2d2b6"/><path d="M42 34 Q60 14 78 34 Q74 26 60 24 Q46 26 42 34Z" fill="#3b2a22"/><circle cx="54" cy="38" r="2.5" fill="#222"/><circle cx="66" cy="38" r="2.5" fill="#222"/><path d="M54 47 Q60 43 66 47" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M60 64 L32 72" stroke="#f2d2b6" stroke-width="7" stroke-linecap="round"/><path d="M32 44 Q12 72 32 100" stroke="#d6a15b" stroke-width="5" fill="none"/><path d="M32 44 L32 100" stroke="#eee" stroke-width="1.5" opacity=".8"/></svg>`);
+  const imgArrow = svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 12"><rect x="2" y="5" width="48" height="2" rx="1" fill="#e6edf7"/><polygon points="50,1 62,6 50,11 53,6" fill="#a3ff12"/><path d="M2 6 L10 2 M2 6 L10 10 M6 6 L14 2 M6 6 L14 10" stroke="#ff6b6b" stroke-width="1.5" stroke-linecap="round"/></svg>`);
+  const imgBg = svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" preserveAspectRatio="none"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#141a2e"/><stop offset="100%" stop-color="#2a1f3d"/></linearGradient><linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#26324d"/><stop offset="100%" stop-color="#1b2233"/></linearGradient></defs><rect width="1200" height="700" fill="url(#sky)"/><circle cx="980" cy="120" r="46" fill="rgba(255,255,230,.9)"/><circle cx="996" cy="108" r="40" fill="#1a2036"/><path d="M0 470 Q150 390 300 450 T600 430 T900 460 T1200 420 L1200 700 L0 700Z" fill="url(#hill)"/><rect x="0" y="560" width="1200" height="140" fill="#1b2233"/><rect x="0" y="558" width="1200" height="6" fill="#a3ff12" opacity=".9"/></svg>`);
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio||1, 2);
@@ -88,15 +49,12 @@
     groundY = Math.floor(H*0.8);
   }
 
-  function makeArcher(x, dir, color) {
-    return { x, y: groundY, dir, color, hp: 100, lean: 0, hitTimer: 0 };
-  }
+  function makeArcher(x, dir, color) { return { x, y: groundY, dir, color, hp: 100, lean: 0, hitTimer: 0 }; }
 
   function reset() {
     player = makeArcher(W*0.18, 1, '#7cf7d4');
     enemy = makeArcher(W*0.82, -1, '#ff6b9d');
-    arrows = [];
-    particles = [];
+    arrows = []; particles = [];
     dragging = false; dragStart = null; dragCur = null;
     running = true; over = false;
     enemyTimer = 1.2;
@@ -110,27 +68,22 @@
     rightHud.textContent = `Enemy: ${Math.max(0, Math.ceil(enemy.hp))} HP`;
   }
 
-  function spawnArrow(from, vx, vy) {
-    arrows.push({ x: from.x, y: from.y - 52, vx, vy, owner: from === player ? 'player' : 'enemy', life: 6, stuck: false });
-  }
+  function spawnArrow(from, vx, vy) { arrows.push({ x: from.x, y: from.y - 52, vx, vy, owner: from === player ? 'player' : 'enemy', life: 6, stuck: false }); }
 
   function shoot(from, targetX, targetY) {
-    const ox = from.x;
-    const oy = from.y - 52;
-    let dx = targetX - ox;
-    let dy = targetY - oy;
-    const power = Math.min(900, Math.hypot(dx, dy) * 2.6);
+    const ox = from.x, oy = from.y - 52;
+    const dx = targetX - ox, dy = targetY - oy;
+    const pullDistance = Math.hypot(dx, dy);
+    const power = Math.min(1500, pullDistance * 4.2);
     const ang = Math.atan2(dy, dx);
     spawnArrow(from, Math.cos(ang)*power, Math.sin(ang)*power);
   }
 
   function enemyShoot() {
-    // aim at player with some randomness
     const ox = enemy.x, oy = enemy.y - 52;
     const tx = player.x + (Math.random()-0.5)*30;
     const ty = player.y - 50 + (Math.random()-0.5)*20;
     const dx = tx - ox, dy = ty - oy;
-    // ballistic-ish: pick an arc
     const dist = Math.abs(dx);
     const t = Math.max(0.7, Math.min(1.4, dist / 600));
     const vx = dx / t;
@@ -139,7 +92,6 @@
   }
 
   function hitTest(archer, arrow) {
-    // simple body/head boxes
     const head = { x: archer.x - 12, y: archer.y - 78, w: 24, h: 24 };
     const body = { x: archer.x - 16, y: archer.y - 54, w: 32, h: 54 };
     if (arrow.x > head.x && arrow.x < head.x+head.w && arrow.y > head.y && arrow.y < head.y+head.h) return { part: 'head', dmg: 45 };
@@ -147,9 +99,7 @@
     return null;
   }
 
-  function blood(x,y,color) {
-    for (let i=0;i<10;i++) particles.push({ x,y,vx:(Math.random()-0.5)*220,vy:(Math.random()-1)*220,life:0.8+Math.random()*0.4,color });
-  }
+  function blood(x,y,color) { for (let i=0;i<10;i++) particles.push({ x,y,vx:(Math.random()-0.5)*220,vy:(Math.random()-1)*220,life:0.8+Math.random()*0.4,color }); }
 
   function end(msg, title) {
     running = false; over = true;
@@ -163,45 +113,27 @@
     particles.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 700*dt; p.life -= dt; });
     particles = particles.filter(p => p.life > 0);
     if (!running) return;
-
     enemyTimer -= dt;
     if (enemyTimer <= 0) { enemyShoot(); enemyTimer = 1.2 + Math.random()*1.2; }
-
     for (const a of arrows) {
       if (a.stuck) { a.life -= dt; continue; }
-      a.vy += 700 * dt;
-      a.x += a.vx * dt;
-      a.y += a.vy * dt;
-      a.life -= dt;
+      a.vy += 700 * dt; a.x += a.vx * dt; a.y += a.vy * dt; a.life -= dt;
       if (a.y >= groundY) { a.y = groundY; a.stuck = true; a.vx = 0; a.vy = 0; a.life = 1.5; }
       const target = a.owner === 'player' ? enemy : player;
       const hit = hitTest(target, a);
       if (hit) {
-        target.hp -= hit.dmg;
-        target.hitTimer = 0.25;
-        target.lean = (a.owner === 'player' ? 1 : -1) * 0.25;
+        target.hp -= hit.dmg; target.hitTimer = 0.25; target.lean = (a.owner === 'player' ? 1 : -1) * 0.25;
         a.stuck = true; a.life = 0.2; a.vx = 0; a.vy = 0;
-        blood(a.x, a.y, target.color);
-        updateHud();
-        if (target.hp <= 0) {
-          if (target === enemy) end('You defeated the enemy archer!', 'Victory!');
-          else end('The enemy got you this time.', 'Defeat');
-          return;
-        }
+        blood(a.x, a.y, target.color); updateHud();
+        if (target.hp <= 0) { if (target === enemy) end('You defeated the enemy archer!', 'Victory!'); else end('The enemy got you this time.', 'Defeat'); return; }
       }
     }
     arrows = arrows.filter(a => a.life > 0 && a.x > -100 && a.x < W + 100);
-
-    for (const ar of [player, enemy]) {
-      ar.hitTimer = Math.max(0, ar.hitTimer - dt);
-      ar.lean *= Math.pow(0.001, dt);
-    }
+    for (const ar of [player, enemy]) { ar.hitTimer = Math.max(0, ar.hitTimer - dt); ar.lean *= Math.pow(0.001, dt); }
   }
 
   function drawArcher(a) {
-    ctx.save();
-    ctx.translate(a.x, a.y);
-    ctx.rotate(a.lean);
+    ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.lean);
     const img = a.dir === 1 ? imgPlayer : imgEnemy;
     const w = 90, h = 105;
     ctx.drawImage(img, -w/2, -h + 8, w, h);
@@ -210,45 +142,32 @@
 
   function draw() {
     ctx.clearRect(0,0,W,H);
-    if (imgBg.complete && imgBg.naturalWidth) {
-      ctx.drawImage(imgBg, 0, 0, W, H);
-    } else {
-      const g = ctx.createLinearGradient(0,0,0,H);
-      g.addColorStop(0,'#141a2e'); g.addColorStop(1,'#2a1f3d');
-      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
-      ctx.fillStyle = '#1b2233'; ctx.fillRect(0, groundY, W, H-groundY);
+    if (imgBg.complete && imgBg.naturalWidth) ctx.drawImage(imgBg, 0, 0, W, H);
+    else {
+      const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#141a2e'); g.addColorStop(1,'#2a1f3d');
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,H); ctx.fillStyle = '#1b2233'; ctx.fillRect(0, groundY, W, H-groundY);
       ctx.strokeStyle = '#a3ff12'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke();
     }
-
-    drawArcher(player);
-    drawArcher(enemy);
-
-    // arrows
+    drawArcher(player); drawArcher(enemy);
     for (const a of arrows) {
       const ang = Math.atan2(a.vy, a.vx);
-      ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(ang);
-      ctx.drawImage(imgArrow, -24, -4.5, 48, 9);
-      ctx.restore();
+      ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(ang); ctx.drawImage(imgArrow, -24, -4.5, 48, 9); ctx.restore();
     }
 
-    // aim line
     if (dragging && dragStart && dragCur) {
       const ox = player.x, oy = player.y - 52;
-      const dx = dragCur.x - dragStart.x;
-      const dy = dragCur.y - dragStart.y;
-      const tx = ox - dx;
-      const ty = oy - dy;
+      const rawDx = dragCur.x - dragStart.x, rawDy = dragCur.y - dragStart.y;
+      const rawDistance = Math.hypot(rawDx, rawDy);
+      const maxPull = Math.max(260, Math.min(W, H) * 0.72);
+      const scale = rawDistance > maxPull ? maxPull / rawDistance : 1;
+      const dx = rawDx * scale, dy = rawDy * scale;
+      const tx = ox - dx, ty = oy - dy;
       ctx.strokeStyle = 'rgba(124,247,212,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([6,6]);
       ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = 'rgba(124,247,212,0.9)'; ctx.beginPath(); ctx.arc(tx, ty, 5, 0, Math.PI*2); ctx.fill();
     }
 
-    // particles
-    for (const p of particles) {
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(p.x, p.y, 3, 3);
-    }
+    for (const p of particles) { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 3, 3); }
     ctx.globalAlpha = 1;
   }
 
@@ -260,8 +179,11 @@
     dragging = false;
     const cur = getPos(e);
     const ox = player.x, oy = player.y - 52;
-    const tx = ox - (cur.x - dragStart.x);
-    const ty = oy - (cur.y - dragStart.y);
+    const rawDx = cur.x - dragStart.x, rawDy = cur.y - dragStart.y;
+    const rawDistance = Math.hypot(rawDx, rawDy);
+    const maxPull = Math.max(260, Math.min(W, H) * 0.72);
+    const scale = rawDistance > maxPull ? maxPull / rawDistance : 1;
+    const tx = ox - rawDx * scale, ty = oy - rawDy * scale;
     const dx = tx - ox, dy = ty - oy;
     if (Math.hypot(dx,dy) > 20) shoot(player, tx, ty);
   });
@@ -280,7 +202,7 @@
   function send(){
     try{
       var doc=document;
-      if(doc.querySelector('canvas')) return; // parent captures canvas games
+      if(doc.querySelector('canvas')) return;
       var w=320,h=180;
       var vw=Math.max(doc.documentElement.clientWidth||0,320);
       var vh=Math.max(doc.documentElement.clientHeight||0,180);
@@ -289,20 +211,11 @@
       var xml=new XMLSerializer().serializeToString(clone);
       var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><foreignObject width="'+vw+'" height="'+vh+'" transform="scale('+Math.min(w/vw,h/vh)+')">'+xml+'</foreignObject></svg>';
       var img=new Image();
-      img.onload=function(){
-        try{
-          var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');
-          x.fillStyle='#111827';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);
-          var url=c.toDataURL('image/jpeg',0.65);
-          if(url&&url.length>1000) parent.postMessage({type:'arcade-preview',dataUrl:url},'*');
-        }catch(e){}
-      };
+      img.onload=function(){try{var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#111827';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);var url=c.toDataURL('image/jpeg',0.65);if(url&&url.length>1000) parent.postMessage({type:'arcade-preview',dataUrl:url},'*');}catch(e){}};
       img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
     }catch(e){}
   }
-  setInterval(send,3000);
-  setTimeout(send,1000);
-  setTimeout(send,2000);
+  setInterval(send,3000); setTimeout(send,1000); setTimeout(send,2000);
 })();
 </script>
 
